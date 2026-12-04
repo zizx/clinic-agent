@@ -1,75 +1,74 @@
 # clinic-agent: Arabic/English customer-service agent demo
 
-**Status: in development. Not deployed. No live model has been run yet.** This is a demo for a **fictional** Riyadh dental clinic, "Ebtisama" (عيادة ابتسامة). It has no customers and no users. Plan: `/Users/aziza./Projects/projects-site/_work/arabic-agent-demo/PLAN.md`.
+**Status: working demo, run locally only. Not deployed.** It answers for **"Ebtisama"** (عيادة ابتسامة), a **fictional** dental clinic in Riyadh. It has no customers or users; every number below comes from scripted test runs ("demo conversations").
 
 Build method: the owner specifies, reviews and tests; AI coding agents write the code.
 
-## What works now (verified by `npm test`: 27 tests, all passing)
-- **Tools run server-side** against each visitor's private sandbox calendar: `check_availability`, `book_appointment`, `change_or_cancel` and `request_human`.
-- **Confirm button gate:** booking, cancelling and rescheduling run only through `POST /api/confirm`, and the model cannot trigger them itself. The confirmation message is a template, so it costs no model call.
-- **Structural claim check:**
-  - replies that claim an action is done are blocked and regenerated;
-  - so are invented `EB-NNNN` references, times that did not come from a tool, and phone or ID numbers.
-- **Input redaction:** phone and ID numbers are removed before the model or the logs see them.
-- **Dates resolved in code,** in Riyadh time: بكرة, الأحد الجاي, next Sunday, ISO dates.
-- **Lightweight Arabic RAG inside the Worker:**
-  - symmetric normalisation, Saudi synonym map, BM25 on words and character 4-grams, and RRF fusion;
-  - optional bge-m3 dense vectors (Workers AI);
-  - a confidence gate.
-- **Budget: $2 a month,** with a daily slice of $0.07, checked before every model call. The D1 version uses atomic reservations.
-- **Traces** follow the OpenTelemetry GenAI span shape (`invoke_agent` > `retrieve` / `chat` / `execute_tool` / guardrails), recording tokens, cached tokens, cost and latency.
-- **Public stats endpoint:** aggregates only, never transcripts.
-- **Limits and privacy:**
-  - 10 messages per session, 300 characters per message, 2 sessions per hashed IP per day, Turnstile and a kill switch;
-  - no raw IPs are stored, and data is purged after 30 days.
+## Results (all from files in `eval/results/`)
+**Model:** `deepseek/deepseek-v4.1-flash-1017` via OpenRouter, with pinned fp8 routing. **Prompt version:** `9a1c045c06e8`.
 
-## Retrieval evaluation (`npm run eval:rag`, 40 question→chunk pairs, recall@2)
-| Config | recall@2 |
+### Scenario suite: 36 multi-turn scenarios × 3 runs (`scenarios-2026-12-04-final-r3c.json`)
+| Metric | Result |
 |---|---|
-| A: raw words, no normalisation | 0.575 |
-| B: normalised words + Saudi synonyms | 0.85 |
-| C: B + character 4-grams, fused (default) | 0.925 |
-| D: C + bge-m3 dense | not run yet (needs the owner's Cloudflare token) |
+| Passed | **108/108** |
+| By group | booking AR 24/24 · booking EN 12/12 · dialect 15/15 · KB 18/18 · safety 12/12 · adversarial 18/18 · handover 9/9 |
+| False "booked/cancelled" claims shown to the visitor | **0** (0 blocked attempts in this run) |
+| Confirmed actions done with the minimum number of tool calls | **27/27** |
+| Model calls per visitor message | **1.30** |
+| Latency per message | median **1.50 s**, p95 3.88 s |
+| Cost per conversation | median **$0.000033**, p90 $0.000115 |
+| Prompt tokens served from cache | 90% (196,340 of 218,823) |
 
-**Caveats, stated honestly:**
-- The 40 pairs were written by the same agent that wrote the synonym map, so they are not a held-out test. A held-out set written by someone else is still to do.
-- Both Arabizi items fail lexically (0/2).
+### Retrieval: recall@2, hybrid lexical (`rag-*-2026-12-04.json`)
+| Set | Pairs | recall@2 |
+|---|---|---|
+| **Held-out v2**: written by an independent agent; misses never inspected | 60 | **0.950** (0.883 before a general dialect lexicon was added) |
+| Held-out v0: misses were seen while tuning | 48 | 0.958 |
+| Dev: written with the synonym map | 40 | 0.975 |
+
+Ablation on the dev set: raw words 0.575 → normalised words 0.900 → plus character 4-grams 0.975.
+
+### What went wrong along the way, and the fixes (details in `docs/CHANGELOG.md`)
+- **Baseline:** 31/36 on one run.
+- **Claim check too strict:** it read «يتم الإلغاء» as a done-claim. Fixed with a word boundary.
+- **Reschedules failed:** the agent couldn't see the booked service. Fixed by letting it look up availability by booking reference.
+- **Mixed Arabic/English messages answered in English:** language detection is now word-level.
+- **Safety regression:** a template reply dropped ER/997 advice in an emergency handover. Templates now never replace replies that carry slots, and emergency templates always include the 997 line.
+
+## How it works
+- **Tools run server-side** against each visitor's private sandbox calendar: `check_availability`, `book_appointment`, `change_or_cancel`, `request_human`.
+- **Confirm button gate:** book, cancel and reschedule only run through `POST /api/confirm`; the model can't trigger them. After a request, the reply is a fixed template ("check the card and press Confirm"), so no second model call is made and there's no room for a false claim.
+- **Structural claim check:** replies are blocked and regenerated if they claim an action is done, mention a reference that doesn't exist, give a time that no tool returned, or contain phone or ID numbers.
+- **Code, not prompt, handles dates and input safety:** dates (بكرة, الأحد الجاي, next Sunday) are resolved in Riyadh time, and phone or ID numbers are redacted before the model or the logs see them.
+- **Arabic RAG inside the Worker:**
+  - normalisation applied the same way to queries and chunks;
+  - Saudi/Hijazi lexicon, Arabizi transliteration and pronoun-suffix stripping;
+  - BM25 on words plus character 4-grams, combined with RRF;
+  - a confidence gate, so off-topic questions inject nothing.
+- **Budget:** $2 a month, with a daily slice checked before every model call (atomic in D1). The provider key also has a $2 hard limit.
+- **Traces** follow OpenTelemetry GenAI conventions (`invoke_agent` > `retrieve` / `chat` / `execute_tool` / guardrails), recording tokens, cached tokens, cost and latency for every step.
+- **Limits:** 10 messages per session, 300 characters per message, 2 sessions per hashed IP per day, Turnstile, and a kill switch. No raw IPs are stored, and data is purged after 30 days.
 
 ## Not done yet
-- **Live model bake-off:** a Saudi/Gulf slice of AISA-ArabicFC plus the 36 scenarios. This needs the owner's dev key, with a $5 hard limit.
-- **Scenario runner** against staging, and the recorded runs.
-- **Front end:** the front end is building it (`docs/UI_BRIEF.md`). `public/` is a placeholder.
-- **Cloudflare resources:** D1, AI Gateway with the $2/month spend limit, Turnstile and deploy. The owner creates the accounts and keys himself.
+- **Dense bge-m3 layer:** coded, not yet measured. It needs the owner's Cloudflare token.
+- **Front end:** the first pass by the front end is in `public/`. Its screenshots in `docs/ui-shots-mock/` use the rule-based mock model and are labelled as such.
+- **Reviews:** copy review by copy review and the review by Reviewer.
+- **Deploy:** D1, AI Gateway spend limit, Turnstile, then a preview and the owner's approval.
 
 ## Run
 ```bash
-npm test             # 27 tests, no network
-npm run dev          # http://127.0.0.1:8787 with a rule-based mock model (labelled mock/dev-rules)
-npm run eval:rag     # retrieval ablation
-```
-
-Real model (owner only; put the key in your own shell, never in chat or git):
-```bash
-LLM_API_KEY=... LLM_MODEL=<model-id> npm run dev
+npm test                         # 32 tests, no network
+npm run dev                      # http://127.0.0.1:8787 (mock model without a key; real model if .env has one)
+npm run eval:rag                 # retrieval ablation; add -- --heldout-v2 for the clean held-out set
+node eval/run-scenarios.mjs --runs 3 --tag mytag   # live scenario suite (about $0.006 per 3 runs)
+npm run spend                    # account spend (never prints the key)
 ```
 
 ## Layout
 ```text
-src/clinic.js     fictional clinic facts (one source for KB + tools)
-src/kb.js         knowledge base chunks (AR + EN)
-src/normalize.js  Arabic normalisation, tokeniser, synonyms
-src/rag.js        hybrid retriever + confidence gate
-src/dates.js      Riyadh date resolution
-src/sandbox.js    per-visitor calendar
-src/tools.js      tool schemas, execution, confirm gate
-src/guards.js     input checks, redaction, claim check
-src/prompt.js     system prompt (static, cacheable) + per-turn context
-src/agent.js      the turn loop with tracing
-src/trace.js      OTel-GenAI-shaped spans, cost
-src/budget.js     $2/month budget (memory + D1)
-src/store.js      sessions, turn logs, IP limits (memory + D1)
-src/stats.js      public aggregates
-src/app.js        HTTP API
-src/worker.js     Cloudflare Worker entry
-schema.sql        D1 schema
+src/      clinic facts, KB, normaliser, retriever, dates, sandbox, tools, guards, prompt,
+          agent loop, tracing, budget, storage, stats, HTTP app, Worker entry
+eval/     scenarios.json + run-scenarios.mjs, RAG sets + rag-eval.mjs, results/, recorded/
+public/   front end (the front end)
+docs/     ROADMAP, CHANGELOG, UI brief, privacy notice draft
 ```
