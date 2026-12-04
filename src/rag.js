@@ -1,6 +1,6 @@
 // Lightweight hybrid Arabic/English retrieval that runs fully inside the Worker.
 // BM25 on words + BM25 on character 4-grams, optionally fused with dense vectors
-// (bge-m3 via Workers AI) using reciprocal-rank fusion. A confidence gate decides
+// (cohere/embed-5-fast via OpenRouter, chunk vectors bundled) using reciprocal-rank fusion. A confidence gate decides
 // whether anything is sent to the model at all.
 
 import { tokenize, charNgrams, normalizeArabic, setEnglishVocab } from "./normalize.js";

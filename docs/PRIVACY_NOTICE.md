@@ -14,7 +14,7 @@ This page is a public demo of an AI assistant for a **fictional** dental clinic.
 - **Cookies.** The demo sets no cookies of its own. Cloudflare Turnstile may set what it needs for the bot check.
 - **Contact:** azizx@outlook.com.
 
-Last updated: [date]
+Last updated: 4 December 2026
 
 ## العربية
 **إشعار الخصوصية: العرض التجريبي لعيادة مثال**

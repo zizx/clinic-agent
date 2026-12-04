@@ -3,6 +3,8 @@
 name = "clinic-agent-demo"
 main = "src/worker.js"
 compatibility_date = "2026-12-01"
+# Preview deploys go to workers.dev only: no routes, no custom domain.
+workers_dev = true
 
 [assets]
 directory = "./public"
@@ -13,15 +15,14 @@ binding = "DB"
 database_name = "clinic-agent-demo"
 database_id = "REPLACE_AFTER_wrangler_d1_create"
 
-[ai]
-binding = "AI"   # Workers AI, used only for bge-m3 embeddings
 
 [vars]
-# Cloudflare AI Gateway endpoint in front of OpenRouter (spend limit $2/month set in the gateway).
-LLM_BASE_URL = "https://gateway.ai.cloudflare.com/v1/REPLACE_ACCOUNT_ID/clinic-agent/openrouter"
-LLM_MODEL = "REPLACE_AFTER_BAKEOFF"
-PRICE_IN = "0"
-PRICE_OUT = "0"
+# Preview: OpenRouter directly (no AI Gateway yet); the $2/month and daily budget are enforced in D1 by the code.
+LLM_BASE_URL = "https://openrouter.ai/api/v1"
+LLM_MODEL = "deepseek/deepseek-v4.1-flash-1017"
+PRICE_IN = "0.045"
+PRICE_OUT = "0.27"
+PRICE_CACHED_IN = "0.0025"
 KILL_SWITCH = "0"
 
 [triggers]
