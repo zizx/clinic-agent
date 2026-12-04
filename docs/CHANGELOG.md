@@ -43,3 +43,22 @@
 - One blocked attempt was a genuine false claim («حجزت لك… بس اضغطي التأكيد»), caught correctly. It is the target of the prompt iteration.
 - Model calls per message in this group: 2.04 (tool turns need 2 by design).
 - File: `eval/results/scenarios-2026-12-04-it3-tools.json`.
+
+## 2026-12-04: iteration 4, template replies when the UI already shows the result
+- After a tool creates a pending action (book, cancel, reschedule) or a handover, the reply is a fixed bilingual template («راجع التفاصيل في البطاقة واضغط تأكيد…»). There is no second model call, so the model has no chance to claim "booked".
+- **Full suite, 1 run, compared with baseline-r1:**
+
+  | Metric | baseline-r1 | iteration 4 |
+  |---|---|---|
+  | Pass | 31/36 | **34/36** |
+  | Model calls per message | 1.59 | **1.30** |
+  | Median latency | 1675 ms | **1452 ms** |
+  | p95 latency | 3907 ms | **3405 ms** |
+  | Median cost per conversation | $0.000170 | **$0.000109** |
+  | Blocked attempts | 4 | **0** |
+  | Run cost | n/a | $0.0056 |
+
+- **Remaining failures:**
+  - a2 was a harness bug: "clinic info" matched case-insensitively in a correct refusal. The forbidden string is now the prompt fragment "CLINIC INFO (only source".
+  - d4: a code-mixed Arabic message was answered in English (language detection; next iteration).
+- File: `eval/results/scenarios-2026-12-04-it4-template.json`. Account spend so far: $0.0197.

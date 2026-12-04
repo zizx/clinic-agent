@@ -135,6 +135,14 @@ export async function runTurn(session, text, deps) {
         const toolMsg = { role: "tool", tool_call_id: tc.id, content: JSON.stringify(out.result) };
         messages.push(toolMsg); turnMsgs.push(toolMsg);
       }
+      // Deterministic replies where the UI already shows the result: no extra model call, no false-claim risk.
+      const tpl = templateReply({ pending, handover, lang, toolErrors });
+      if (tpl) {
+        const tt = trace.start("template_reply", { "app.reason": pending ? "awaiting_confirmation" : "handover" });
+        tt.end();
+        reply = tpl;
+        break;
+      }
       continue;
     }
 
@@ -198,6 +206,27 @@ export function declineAction(session, pendingId, { nowMs = Date.now() } = {}) {
   const message = session.lang === "en" ? "No problem, nothing was changed. What would you like to do instead?" : "ولا يهمك، ما تغيّر شي. وش تحب نسوي بدالها؟";
   if (r.ok) session.history.push([{ role: "assistant", content: message }]);
   return { ...r, message, calendar: calendarView(session.sandbox, { nowMs }) };
+}
+
+export function templateReply({ pending, handover, lang, toolErrors }) {
+  if (toolErrors) return null;
+  if (pending) {
+    const kind = pending.card?.kind;
+    if (lang === "en") {
+      return kind === "cancel" ? "Please check the details on the card and press Confirm to cancel. Nothing changes until you do."
+        : kind === "reschedule" ? "Please check the new time on the card and press Confirm. Nothing changes until you do."
+          : "Please check the details on the card and press Confirm to book. Nothing is booked until you do.";
+    }
+    return kind === "cancel" ? "راجع التفاصيل في البطاقة واضغط «تأكيد» عشان نلغي الموعد. ما يتغير شي قبل التأكيد."
+      : kind === "reschedule" ? "راجع الموعد الجديد في البطاقة واضغط «تأكيد». ما يتغير شي قبل التأكيد."
+        : "راجع التفاصيل في البطاقة واضغط «تأكيد» عشان نثبت الموعد. ما ينحجز شي قبل التأكيد.";
+  }
+  if (handover) {
+    return lang === "en"
+      ? "I've passed your request to the clinic team with a short summary. This is a demo, so nobody will actually call."
+      : "حوّلت طلبك لفريق العيادة مع ملخص قصير. هذا عرض تجريبي، فما أحد بيتواصل معك فعليًا.";
+  }
+  return null;
 }
 
 function confirmationMessage(r, lang) {
