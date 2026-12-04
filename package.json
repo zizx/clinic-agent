@@ -8,7 +8,9 @@
     "test": "node --test test/",
     "dev": "node scripts/dev-server.mjs",
     "smoke": "node scripts/live-smoke.mjs",
-    "eval:rag": "node eval/rag-eval.mjs"
+    "eval:rag": "node eval/rag-eval.mjs",
+    "eval:scenarios": "node eval/run-scenarios.mjs",
+    "spend": "node scripts/spend.mjs"
   },
   "engines": { "node": ">=22" }
 }

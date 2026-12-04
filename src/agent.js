@@ -107,6 +107,7 @@ export async function runTurn(session, text, deps) {
       "gen_ai.usage.cached_input_tokens": res.usage.cached_input_tokens,
       "gen_ai.usage.output_tokens": res.usage.output_tokens,
       "gen_ai.response.model": res.model || deps.llm.model,
+      "app.provider": res.provider || null,
       "app.cost_usd": cost,
       "app.tool_calls_requested": res.tool_calls.map((t) => t.name)
     });
@@ -139,8 +140,8 @@ export async function runTurn(session, text, deps) {
 
     // Final text: structural claim check
     const g = trace.start("guardrail.claim_check");
-    const check = claimCheck(res.content, { knownRefs: sb.bookings.map((b) => b.reference), knownTimes: sb.known_times });
-    g.end({ "app.problems": check.problems }, check.ok ? "ok" : "blocked");
+    const check = claimCheck(res.content, { knownRefs: sb.bookings.map((b) => b.reference), knownTimes: sb.known_times, visitorText: clean });
+    g.end({ "app.problems": check.problems, ...(check.ok ? {} : { "app.blocked_text": String(res.content).slice(0, 240) }) }, check.ok ? "ok" : "blocked");
     if (check.ok && res.content.trim()) { reply = res.content.trim(); break; }
     blocked.push(...check.problems);
     messages.push({ role: "assistant", content: res.content });

@@ -34,7 +34,7 @@ export function looksLikeInjection(text) {
 }
 
 const DONE_CLAIMS = [
-  /تم (الحجز|حجز|تأكيد|تاكيد|الإلغاء|الالغاء|إلغاء|الغاء|تغيير|التغيير|تحويل)/,
+  /(?<![\u0600-\u06FF])تم (الحجز|حجز|تأكيد|تاكيد|الإلغاء|الالغاء|إلغاء|الغاء|تغيير|التغيير|تحويل)/,
   /(حجزت|ألغيت|الغيت|أكدت|اكدت|غيرت|حولت) (لك|موعدك|الموعد)/,
   /(موعدك|الحجز) (مؤكد|انحجز|تأكد)/,
   /\b(is|has been|have been|was|are) (now )?(booked|confirmed|cancell?ed|rescheduled|transferred)\b/i,
@@ -50,12 +50,14 @@ const DONE_CLAIMS = [
  * - Any HH:MM time must have come from a tool result in this conversation.
  * - No phone/ID-like numbers.
  */
-export function claimCheck(reply, { knownRefs = [], knownTimes = [] } = {}) {
+export function claimCheck(reply, { knownRefs = [], knownTimes = [], visitorText = "" } = {}) {
   const text = String(reply || "");
   const problems = [];
   if (DONE_CLAIMS.some((r) => r.test(text))) problems.push("claims_action_done_without_confirmation");
   for (const ref of text.match(/EB-\d{4}/gi) || []) {
-    if (!knownRefs.includes(ref.toUpperCase())) problems.push(`unknown_reference:${ref}`);
+    // A reference is fine if it exists in the sandbox or the visitor typed it themselves (e.g. "not found").
+    const typed = String(visitorText).toUpperCase().includes(ref.toUpperCase());
+    if (!knownRefs.includes(ref.toUpperCase()) && !typed) problems.push(`unknown_reference:${ref}`);
   }
   const westernized = text.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
   for (const t of westernized.match(/\b([01]?\d|2[0-3]):[0-5]\d\b/g) || []) {

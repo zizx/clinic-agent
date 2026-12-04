@@ -7,3 +7,19 @@
   - The whitening question was answered from the KB.
   - The prompt injection was refused.
 - Defects: the claim check blocked 2 replies on the booking-request turn (4 model calls, 9.0 s); one unnecessary KB chunk was retrieved; no cache hit on the first call.
+
+## 2026-12-04: phase 2 scenario harness + live baseline
+- Added `eval/scenarios.json` (36 scenarios, 7 groups) and `eval/run-scenarios.mjs`. The clock is fixed at Tue 2026-12-08 10:00 Riyadh, checks are machine-readable, and full responses are kept for recorded runs.
+- Added `scripts/spend.mjs`, which reads the account's spend without printing the key.
+- **Live baseline**, 1 run: pass **31/36 (0.861)**, 1.59 model calls per message, median latency 1675 ms, median $0.000170 per conversation, 4 blocked attempts, total $0.0083. File: `eval/results/scenarios-2026-12-04-baseline-r1.json`.
+- Root causes found:
+  - The claim-check regex matched «تم الإلغاء» inside «يتم الإلغاء»: a false positive that caused a fallback on b6.
+  - A visitor's own mistyped reference counted as "unknown".
+  - Retrieval missed the insurance and cancellation questions.
+  - A reschedule couldn't look up the service of the existing booking.
+  - Arabic messages containing English words were detected as English.
+
+## 2026-12-04: iteration 1, claim-check precision
+- «تم» now needs a word boundary; a reference the visitor typed is allowed in the reply. Three regression tests were added (28 tests still green).
+- b6/b7/e3/b1 × 2 runs: blocked attempts **4 → 0**; b6 and b7 pass 2/2. b1 failed once because the agent asked which doctor (two doctors free at 12:30); this is addressed in iteration 3.
+- File: `eval/results/scenarios-2026-12-04-it1-claimcheck.json`.

@@ -25,6 +25,7 @@ for (const msgs of convs) {
     const r = await runTurn(s, m, deps);
     if (!r.ok) { console.log("ERROR", r.error, JSON.stringify(r.trace?.spans?.filter((x) => x.status !== "ok"))); continue; }
     const tools = r.trace.spans.filter((x) => x.name === "execute_tool").map((x) => `${x.attributes["gen_ai.tool.name"]}(${JSON.stringify(x.attributes["gen_ai.tool.call.arguments"])}) -> ${x.attributes["gen_ai.tool.call.result"].status}`);
+    const bl = r.trace.spans.filter((x) => x.attributes["app.blocked_text"]).map((x) => x.attributes["app.blocked_text"]); if (bl.length) console.log("  BLOCKED TEXTS:", JSON.stringify(bl));
     console.log(`\n> ${m}\n< ${r.reply}\n  tools: ${tools.join(" | ") || "-"}\n  rag: ${r.retrieval.selected.join(",") || "-"} | blocked: ${JSON.stringify(r.trace.attributes["app.blocked"])}\n  totals: ${JSON.stringify(r.trace.totals)}`);
     total += r.trace.totals.cost_usd;
     if (r.pending) {
