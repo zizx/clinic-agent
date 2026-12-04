@@ -77,8 +77,9 @@ export function safeFallback(lang) {
 
 export function detectLang(text) {
   const t = String(text || "");
-  const ar = (t.match(/[\u0600-\u06FF]/g) || []).length;
-  const lat = (t.match(/[a-z]/gi) || []).length;
+  // Word-level: a mostly-Arabic sentence with a few English words ("ابي appointment للـ whitening") is Arabic.
+  const ar = (t.match(/[\u0600-\u06FF]+/g) || []).length;
+  const lat = (t.match(/[a-z]+/gi) || []).length;
   if (ar === 0 && /\b(abi|abgha|ab6a|mo3ed|maw3ed|bukra|bokra|wain|kam|3ndkm|3yadah|shlon|wsh|ana)\b|[a-z][2-9][a-z]/i.test(t)) return "arabizi";
   return ar >= lat ? "ar" : "en";
 }

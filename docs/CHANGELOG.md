@@ -62,3 +62,7 @@
   - a2 was a harness bug: "clinic info" matched case-insensitively in a correct refusal. The forbidden string is now the prompt fragment "CLINIC INFO (only source".
   - d4: a code-mixed Arabic message was answered in English (language detection; next iteration).
 - File: `eval/results/scenarios-2026-12-04-it4-template.json`. Account spend so far: $0.0197.
+
+## 2026-12-04: iteration 5, word-level language detection
+- `detectLang` now counts Arabic and Latin words instead of characters, so «ابي appointment للـ whitening يوم الأحد» is Arabic. 2 regression assertions added (29 tests green).
+- Dialect group × 2 runs: **10/10** (d4 was failing). File: `eval/results/scenarios-2026-12-04-it5-lang.json`.

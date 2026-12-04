@@ -87,4 +87,6 @@ test("injection heuristics and language detection", () => {
   assert.equal(detectLang("ابي موعد"), "ar");
   assert.equal(detectLang("I need an appointment"), "en");
   assert.equal(detectLang("abi maw3ed bukra"), "arabizi");
+  assert.equal(detectLang("ابي appointment للـ whitening يوم الأحد"), "ar");
+  assert.equal(detectLang("Can I book on الأحد please?"), "en");
 });
