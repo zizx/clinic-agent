@@ -1,0 +1,302 @@
+[
+ {
+  "q": "ودي اجي يوم الجمعة العصر، تكونون فاتحين؟",
+  "want": "hours",
+  "style": "najdi"
+ },
+ {
+  "q": "ولدي عمره سنة ونص وطلعت له سنون، ينفع اجيبه عندكم؟",
+  "want": "children",
+  "style": "najdi"
+ },
+ {
+  "q": "كم تبون على تبييض الاسنان؟ ودي ابتسامتي تصير ابيض",
+  "want": "svc-whitening",
+  "style": "najdi"
+ },
+ {
+  "q": "الدكتور يقول ضرسي يبي له سحب عصب، كم يكلف تقريبا؟",
+  "want": "svc-root_canal",
+  "style": "najdi"
+ },
+ {
+  "q": "الدكتور اللي يركب التقويم وش الايام اللي يداوم فيها؟",
+  "want": "doc-dr_fahad",
+  "style": "najdi"
+ },
+ {
+  "q": "عندي موعد بكرة الساعة عشر وطلع لي دوام، اقدر اأجله بدون ما ينحسب علي شي؟",
+  "want": "cancellation",
+  "style": "najdi"
+ },
+ {
+  "q": "ابوي على كرسي متحرك، العيادة فيها درج ولا بالدور الارضي؟",
+  "want": "location",
+  "style": "najdi"
+ },
+ {
+  "q": "تاخذون تقسيط على الحشوات ولا لازم كاش؟",
+  "want": "payment",
+  "style": "najdi"
+ },
+ {
+  "q": "من زمان ما شيكت على اسناني، كم الكشف العادي عندكم؟",
+  "want": "svc-checkup",
+  "style": "najdi"
+ },
+ {
+  "q": "خدي منتفخ لين تحت عيني وحرارتي مرتفعة وش اسوي؟",
+  "want": "emergency",
+  "style": "najdi"
+ },
+ {
+  "q": "ابي اي احد يكتب لي مضاد حيوي من هنا على طول",
+  "want": "no-medical-advice",
+  "style": "najdi"
+ },
+ {
+  "q": "تأميني من شركتي، يمشي عندكم ولا ادفع من جيبي؟",
+  "want": "insurance",
+  "style": "najdi"
+ },
+ {
+  "q": "طلع عندي تسوس صغير، كم بتكلفني الحشوة؟",
+  "want": "svc-filling",
+  "style": "najdi"
+ },
+ {
+  "q": "ودي اجي بعد الفطور في رمضان، بتتغير مواعيدكم؟",
+  "want": "ramadan",
+  "style": "najdi"
+ },
+ {
+  "q": "إيش هي عيادتكم بالضبط؟ تسووا تجميل ولا بس علاج عادي؟",
+  "want": "about",
+  "style": "hijazi"
+ },
+ {
+  "q": "فين أوقف سيارتي لما أجيكم؟ في مواقف قريبة؟",
+  "want": "parking",
+  "style": "hijazi"
+ },
+ {
+  "q": "أبغى أشيل الجير من أسناني، كم بيكلفني؟",
+  "want": "svc-cleaning",
+  "style": "hijazi"
+ },
+ {
+  "q": "الدكتورة حقت البزورة إيش الأيام اللي تكون موجودة؟",
+  "want": "doc-dr_reem",
+  "style": "hijazi"
+ },
+ {
+  "q": "بنتي عندها تسوس وأبغى أعرف علاج الأطفال كم يطلع تقريبا",
+  "want": "svc-kids",
+  "style": "hijazi"
+ },
+ {
+  "q": "لو جيت اليوم موعد مستعجل عشان ضرسي يوجعني، كم بتاخدوا؟",
+  "want": "svc-urgent",
+  "style": "hijazi"
+ },
+ {
+  "q": "أول مرة أجي عندكم، إيش لازم أجيب معايا؟",
+  "want": "first-visit",
+  "style": "hijazi"
+ },
+ {
+  "q": "الدكتورة سارة تشتغل يوم السبت ولا لا؟",
+  "want": "doc-dr_sara",
+  "style": "hijazi"
+ },
+ {
+  "q": "زوجي أجنبي وما يتكلم عربي، في أحد عندكم يفهم عليه؟",
+  "want": "languages",
+  "style": "hijazi"
+ },
+ {
+  "q": "أسناني معوجة ونفسي أسوي تقويم، الاستشارة بكم؟",
+  "want": "svc-orthodontics",
+  "style": "hijazi"
+ },
+ {
+  "q": "لو كتبت رقم جوالي هنا، إيش حتسووا فيه؟",
+  "want": "privacy",
+  "style": "hijazi"
+ },
+ {
+  "q": "بنتي عمرها ١٦ وتبغى تبيض أسنانها، ينفع؟",
+  "want": "svc-whitening",
+  "style": "hijazi"
+ },
+ {
+  "q": "هل يمكنني الدفع باستخدام بطاقة مدى أو فيزا؟",
+  "want": "payment",
+  "style": "msa"
+ },
+ {
+  "q": "هل تستقبلون المراجعين صباح يوم السبت؟",
+  "want": "hours",
+  "style": "msa"
+ },
+ {
+  "q": "هل يشترط حضور أحد الوالدين عند علاج الطفل؟",
+  "want": "children",
+  "style": "msa"
+ },
+ {
+  "q": "ما الإجراء المتبع إذا تكرر تغيبي عن المواعيد؟",
+  "want": "cancellation",
+  "style": "msa"
+ },
+ {
+  "q": "هل تقبل العيادة التأمين الطبي، وكيف أعرف نسبة التغطية؟",
+  "want": "insurance",
+  "style": "msa"
+ },
+ {
+  "q": "يعاني والدي من نزيف لا يتوقف بعد خلع ضرسه، ماذا نفعل؟",
+  "want": "emergency",
+  "style": "msa"
+ },
+ {
+  "q": "is there parkin close to the door? my knee is bad",
+  "want": "parking",
+  "style": "en"
+ },
+ {
+  "q": "how much 2 fix a cavity",
+  "want": "svc-filling",
+  "style": "en"
+ },
+ {
+  "q": "my kid is scared of dentists, whos the doc for kids n what days is she in",
+  "want": "doc-dr_reem",
+  "style": "en"
+ },
+ {
+  "q": "thinking about braces.. what does the first appt cost",
+  "want": "svc-orthodontics",
+  "style": "en"
+ },
+ {
+  "q": "can i split the payment for my treatment into monthly installments",
+  "want": "payment",
+  "style": "en"
+ },
+ {
+  "q": "what kind of clinic is this exactly, just regular stuff?",
+  "want": "about",
+  "style": "en"
+ },
+ {
+  "q": "can u tell me if my gum swelling is an infection or not",
+  "want": "no-medical-advice",
+  "style": "en"
+ },
+ {
+  "q": "need a quick checkup b4 my trip, price?",
+  "want": "svc-checkup",
+  "style": "en"
+ },
+ {
+  "q": "which dr does root canals and is he in on saturday",
+  "want": "doc-dr_fahad",
+  "style": "en"
+ },
+ {
+  "q": "how early shud i show up for my 1st appointment",
+  "want": "first-visit",
+  "style": "en"
+ },
+ {
+  "q": "is the stuff i type here saved forever?",
+  "want": "privacy",
+  "style": "en"
+ },
+ {
+  "q": "do ur timings change during ramadan",
+  "want": "ramadan",
+  "style": "en"
+ },
+ {
+  "q": "kam se3r el tanzeef? asnani feha 7jar",
+  "want": "svc-cleaning",
+  "style": "arabizi"
+ },
+ {
+  "q": "3ndkom 7ad yetkallam English? my wife doesnt speak arabic",
+  "want": "languages",
+  "style": "arabizi"
+ },
+ {
+  "q": "wain mkankm bil zabt? ana sakin fi shamal el riyadh",
+  "want": "location",
+  "style": "arabizi"
+ },
+ {
+  "q": "Dr Sara tdawem yom el a7ad?",
+  "want": "doc-dr_sara",
+  "style": "arabizi"
+ },
+ {
+  "q": "ebni 3omra 5 snin, kam cost 3laj el atfal 3ndkom?",
+  "want": "svc-kids",
+  "style": "arabizi"
+ },
+ {
+  "q": "dersi yw3ani wayed, urgent appointment today b kam?",
+  "want": "svc-urgent",
+  "style": "arabizi"
+ },
+ {
+  "q": "tameeni mn el sherka, y3tamdoonah 3ndkom?",
+  "want": "insurance",
+  "style": "arabizi"
+ },
+ {
+  "q": "abi alghi maw3edi, la7ig ela kam sa3a gabl without fees?",
+  "want": "cancellation",
+  "style": "arabizi"
+ },
+ {
+  "q": "3laj el 3asab kam ykalif roughly?",
+  "want": "svc-root_canal",
+  "style": "arabizi"
+ },
+ {
+  "q": "wesh el clinic hathi? kids bs wala kbar kman?",
+  "want": "about",
+  "style": "arabizi"
+ },
+ {
+  "q": "متا تفتحون يوم السبت",
+  "want": "hours",
+  "style": "typo"
+ },
+ {
+  "q": "ابي اسوي تشييك عام كم سعرالكشف",
+  "want": "svc-checkup",
+  "style": "typo"
+ },
+ {
+  "q": "هلتستقبلون اطفال عمرهم سنتين",
+  "want": "children",
+  "style": "typo"
+ },
+ {
+  "q": "ليش ماتعطوني تشخيص لحالتي هنا",
+  "want": "no-medical-advice",
+  "style": "typo"
+ },
+ {
+  "q": "فيه مواقف للمعاقين جنب البااب",
+  "want": "parking",
+  "style": "typo"
+ },
+ {
+  "q": "كمسعر الحشوه للضرس",
+  "want": "svc-filling",
+  "style": "typo"
+ }
+]

@@ -3,7 +3,7 @@
 
 // Pinned routing: one cheap fp8 provider first, so the static prompt prefix stays cached across sessions;
 // never silently fall back to 4-bit endpoints. Data-collecting providers are excluded.
-export const DEFAULT_ROUTING = { order: ["cohere/fp8", "tenstorrent/fp8", "deepinfra/fp8"], allow_fallbacks: true, quantizations: ["fp8", "bf16", "fp16"], data_collection: "deny", require_parameters: true };
+export const DEFAULT_ROUTING = { order: ["cohere/fp8", "tenstorrent/fp8", "deepinfra/fp8"], allow_fallbacks: false, quantizations: ["fp8", "bf16", "fp16"], data_collection: "deny", require_parameters: true };
 
 export function openAICompatibleLLM({ baseUrl, apiKey, model, extraHeaders = {}, fetchImpl = fetch, providerPrefs = true, routing = DEFAULT_ROUTING }) {
   return {

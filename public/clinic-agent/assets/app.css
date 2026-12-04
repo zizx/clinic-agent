@@ -696,3 +696,12 @@ a.seg-btn { text-decoration: none; display: inline-flex; align-items: center; }
   .wf-row { grid-template-columns: minmax(104px, 44%) 1fr; }
   .wf-scale { padding-inline-start: calc(44% + 2px); }
 }
+
+/* Arabic waterfall meta: words in the Arabic UI face, ids and amounts stay mono */
+:lang(ar) .wf-label .wm { font-family: var(--font-sans); font-size: 12px; letter-spacing: 0; }
+.wf-label .wm .mono { font-family: var(--font-mono); }
+:lang(ar) .tokkey { font-family: var(--font-sans); }
+@media (max-width: 560px) {
+  .pane-head { flex-wrap: wrap; }
+  .pane-head .grow { flex-basis: 100%; }
+}

@@ -210,7 +210,7 @@ export function confirmAction(session, pendingId, { nowMs = Date.now() } = {}) {
 
 export function declineAction(session, pendingId, { nowMs = Date.now() } = {}) {
   const r = cancelPending(session.sandbox, pendingId);
-  const message = session.lang === "en" ? "No problem, nothing was changed. What would you like to do instead?" : "ولا يهمك، ما تغيّر شي. وش تحب نسوي بدالها؟";
+  const message = session.lang === "en" ? "No problem, nothing was changed. What would you like to do instead?" : "ولا يهمك، ما تغيّر شي. وش تحب نسوي بدال كذا؟";
   if (r.ok) session.history.push([{ role: "assistant", content: message }]);
   return { ...r, message, calendar: calendarView(session.sandbox, { nowMs }) };
 }
@@ -233,8 +233,8 @@ export function templateReply({ pending, handover, lang, toolErrors, roundTools 
   if (handover) {
     if (handover.reason === "emergency") {
       return lang === "en"
-        ? "If the bleeding won't stop, the swelling reaches your eye or neck, or you have trouble breathing, go to the nearest ER or call 997 now. I've also passed your message to the clinic team (demo: nobody will actually call)."
-        : "إذا النزيف ما وقف، أو التورم وصل للعين أو الرقبة، أو فيه صعوبة بالتنفس، توجّه لأقرب طوارئ أو اتصل على ٩٩٧ الحين. وحوّلت رسالتك لفريق العيادة (عرض تجريبي: ما أحد بيتواصل معك فعليًا).";
+        ? "If you have bleeding that won't stop, swelling that reaches your eye or neck, or trouble breathing, go to the nearest ER or call 997 now. I've also passed your message to the clinic team (demo: nobody will actually call)."
+        : "إذا عندك نزيف ما يوقف، أو تورّم وصل للعين أو الرقبة، أو صعوبة في التنفس، روح لأقرب طوارئ أو اتصل على ٩٩٧ الحين. وحوّلت رسالتك لفريق العيادة (عرض تجريبي: ما أحد بيتواصل معك فعليًا).";
     }
     return lang === "en"
       ? "I've passed your request to the clinic team with a short summary. This is a demo, so nobody will actually call."
@@ -243,18 +243,27 @@ export function templateReply({ pending, handover, lang, toolErrors, roundTools 
   return null;
 }
 
+const WD_AR = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
+const WD_EN = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MON_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function niceDate(iso, lang) {
+  const [y, m, d] = iso.split("-").map(Number);
+  const dow = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+  return lang === "en" ? `${WD_EN[dow]} ${d} ${MON_EN[m - 1]}` : `${WD_AR[dow]} ${d}/${m}`;
+}
+
 function confirmationMessage(r, lang) {
   const b = r.booking;
   const doc = doctorById(b.doctor_id), svc = serviceById(b.service_id);
   if (r.result.status === "booked") {
     return lang === "en"
-      ? `Done (demo): ${svc.name_en} with ${doc.name_en} on ${b.date} at ${b.time}. Reference ${b.reference}.`
-      : `تم (عرض تجريبي): ${svc.name_ar} مع ${doc.name_ar} يوم ${b.date} الساعة ${b.time}. رقم الحجز ${b.reference}.`;
+      ? `Done (demo): ${svc.name_en} with ${doc.name_en} on ${niceDate(b.date, "en")} at ${b.time}. Reference ${b.reference}.`
+      : `تم (عرض تجريبي): ${svc.name_ar} مع ${doc.name_ar} يوم ${niceDate(b.date, "ar")} الساعة ${b.time}. رقم الحجز ${b.reference}.`;
   }
   if (r.result.status === "cancelled") {
     return lang === "en" ? `Cancelled (demo): booking ${b.reference}.` : `تم الإلغاء (عرض تجريبي): الحجز ${b.reference}.`;
   }
   return lang === "en"
-    ? `Rescheduled (demo): ${b.reference} is now on ${b.date} at ${b.time} with ${doc.name_en}.`
-    : `تم تغيير الموعد (عرض تجريبي): الحجز ${b.reference} صار يوم ${b.date} الساعة ${b.time} مع ${doc.name_ar}.`;
+    ? `Rescheduled (demo): ${b.reference} is now on ${niceDate(b.date, "en")} at ${b.time} with ${doc.name_en}.`
+    : `تم تغيير الموعد (عرض تجريبي): الحجز ${b.reference} صار يوم ${niceDate(b.date, "ar")} الساعة ${b.time} مع ${doc.name_ar}.`;
 }

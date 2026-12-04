@@ -78,6 +78,13 @@ test("input redaction removes phone and ID numbers before the model sees them", 
   assert.equal(r.redactions, 2);
   assert.ok(!/\d{9,}/.test(r.text));
   assert.equal(redactInput("ابي موعد الساعة 4").redactions, 0);
+  // formats found by copy review that slipped through before
+  for (const t of ["055 123 4567", "05-5123-4567", "ID 1 012 345 678", "٠٥٥١٢٣٤٥٦٧", "+966 55 123 4567"]) {
+    const r2 = redactInput(`رقمي ${t}`);
+    assert.equal(r2.redactions, 1, t);
+    assert.ok(!/\d{3}/.test(r2.text.replace(/[٠-٩]/g, "1")), t);
+  }
+  assert.equal(redactInput("موعدي 2026-12-08 الساعة 10:30").redactions, 0);
 });
 
 test("Arabizi is transliterated for retrieval only when the message looks like Arabizi", async () => {

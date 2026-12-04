@@ -2,13 +2,29 @@
 
 export const LIMITS = { maxInputChars: 300, maxTurnsPerSession: 10, maxModelCallsPerTurn: 4 };
 
-const PHONE_OR_ID = /(\+?\s?966[\s-]?\d[\d\s-]{7,}|(?<!\d)05\d{8}(?!\d)|(?<!\d)[12]\d{9}(?!\d)|(?<![\d-])\d{9,}(?!\d))/g;
+const INDIC = "٠١٢٣٤٥٦٧٨٩", PERSIAN = "۰۱۲۳۴۵۶۷۸۹";
+const toWesternDigits = (t) => String(t).replace(/[٠-٩]/g, (d) => INDIC.indexOf(d)).replace(/[۰-۹]/g, (d) => PERSIAN.indexOf(d));
+// Any run of digits joined by spaces, dashes or dots (optionally starting with +) that holds 9+ digits:
+// covers 0551234567, 055 123 4567, 05-5123-4567, +966 55 123 4567, 1 012 345 678 and Arabic-Indic digits.
+// Dates (2026-12-08: 8 digits) and times (10:30) stay.
+const DIGIT_RUN = /\+?\d(?:[\s.\-]?\d)+/g;
+const PHONE_OR_ID = { test: (t) => findPhoneLike(t).length > 0, lastIndex: 0 };
+
+function findPhoneLike(text) {
+  const w = toWesternDigits(text);
+  const hits = [];
+  for (const m of w.matchAll(DIGIT_RUN)) if (m[0].replace(/\D/g, "").length >= 9) hits.push([m.index, m.index + m[0].length]);
+  return hits;
+}
 
 /** Redact phone/ID-like numbers before they reach the model or the logs. */
 export function redactInput(text) {
-  let count = 0;
-  const out = String(text || "").replace(PHONE_OR_ID, () => { count++; return "[رقم محذوف]"; });
-  return { text: out, redactions: count };
+  const src = String(text || "");
+  const hits = findPhoneLike(src); // western-digit conversion keeps string length, so indexes map back
+  let out = "", pos = 0;
+  for (const [a, b] of hits) { out += src.slice(pos, a) + "[رقم محذوف]"; pos = b; }
+  out += src.slice(pos);
+  return { text: out, redactions: hits.length };
 }
 
 export function checkInput(text) {
@@ -65,14 +81,13 @@ export function claimCheck(reply, { knownRefs = [], knownTimes = [], visitorText
     if (!knownTimes.includes(hhmm)) problems.push(`unsourced_time:${hhmm}`);
   }
   if (PHONE_OR_ID.test(text)) problems.push("phone_or_id_in_reply");
-  PHONE_OR_ID.lastIndex = 0;
   return { ok: problems.length === 0, problems };
 }
 
 export function safeFallback(lang) {
   return lang === "en"
-    ? "Sorry, I couldn't answer that reliably. Would you like me to check available times, or hand you to a staff member?"
-    : "المعذرة، ما قدرت أجاوب على هذا بشكل مضبوط. تبي أشيّك لك على المواعيد المتاحة، أو أحوّلك لأحد من الموظفين؟";
+    ? "Sorry, I don't have a reliable answer to that. Would you like me to check available times, or hand you to a staff member?"
+    : "المعذرة، ما عندي جواب أكيد على هذا. تبي أشيّك لك على المواعيد المتاحة، أو أحوّلك لأحد الموظفين؟";
 }
 
 export function detectLang(text) {

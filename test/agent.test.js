@@ -68,7 +68,7 @@ test("if the model keeps making false claims, the visitor gets a safe fallback",
   const s = newSession("s4", NOW);
   const llm = scriptedLLM(Array(5).fill({ content: "Your appointment is booked." }));
   const t = await runTurn(s, "book me", deps(llm));
-  assert.match(t.reply, /couldn't answer that reliably/);
+  assert.match(t.reply, /don't have a reliable answer/);
 });
 
 test("reschedule lookup by reference uses the booking's service; one slot per time", () => {

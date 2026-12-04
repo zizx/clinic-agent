@@ -756,7 +756,7 @@ function turnCard(t, open) {
       type: "button", "aria-expanded": "false", "aria-controls": did,
       onclick: () => { const o = row.getAttribute("aria-expanded") === "true"; row.setAttribute("aria-expanded", String(!o)); detail.hidden = o; },
     },
-      h("span.wf-label", h(`span.k.k-${k}`), h("span.n", T.span[s.name] || s.name), h("span.wm", s.name === "execute_tool" || s.name === "chat" ? ltr(meta || "") : meta)),
+      h("span.wf-label", h(`span.k.k-${k}`), h("span.n", T.span[s.name] || s.name), h("span.wm", s.name === "execute_tool" || s.name === "chat" ? ltr(meta || "", "mono") : meta)),
       h("span.wf-track", h(`span.wf-bar.k-${k}${s.status !== "ok" ? ".bad" : ""}`, {
         style: { insetInlineStart: left + "%", width: `max(4px, ${width}%)`, animationDelay: (reducedMotion() ? 0 : i * 40) + "ms" },
       })),

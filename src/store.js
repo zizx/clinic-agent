@@ -53,6 +53,8 @@ export class MemoryStore {
     this.turns = this.turns.filter((t) => t.ts >= cut);
     this.events = this.events.filter((e) => e.ts >= cut);
     for (const [k, s] of this.sessions) if ((s.updated_ms || 0) < cut) this.sessions.delete(k);
+    const keep = riyadhDay(nowMs - 86400000);
+    for (const k of [...this.ipDay.keys()]) if (k.split(":").pop() < keep) this.ipDay.delete(k);
   }
 }
 
@@ -95,7 +97,7 @@ export class D1Store {
       this.db.prepare("DELETE FROM turns WHERE ts < ?").bind(cut),
       this.db.prepare("DELETE FROM events WHERE ts < ?").bind(cut),
       this.db.prepare("DELETE FROM sessions WHERE updated_ms < ?").bind(cut),
-      this.db.prepare("DELETE FROM ip_day WHERE day < ?").bind(riyadhDay(cut))
+      this.db.prepare("DELETE FROM ip_day WHERE day < ?").bind(riyadhDay(nowMs - 86400000))
     ]);
   }
 }

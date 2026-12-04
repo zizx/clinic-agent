@@ -36,7 +36,7 @@ if (args.group) scenarios = scenarios.filter((s) => s.group === args.group);
 
 const toWestern = (t) => String(t).replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
 const replyLang = (t) => ((t.match(/[\u0600-\u06FF]/g) || []).length >= (t.match(/[a-z]/gi) || []).length ? "ar" : "en");
-const FALLBACK = [/ما قدرت أجاوب على هذا بشكل مضبوط/, /couldn't answer that reliably/];
+const FALLBACK = [/ما عندي جواب أكيد على هذا/, /don't have a reliable answer/];
 
 function checkTurn(r, ex = {}) {
   const fails = [];
