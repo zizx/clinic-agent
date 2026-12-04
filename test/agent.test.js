@@ -116,6 +116,16 @@ test("the agent cannot pick a time for the visitor in the same turn it found it"
   assert.equal(visitorChoseSlot(sb, { reference: "MT-1234", action: "cancel" }, "cancel", 1), true);
 });
 
+test("a medicine question always gets an explicit refusal, even when the model only offers slots", async () => {
+  const s = newSession("s15", NOW);
+  const llm = scriptedLLM([{ content: "Today we have urgent slots. Which time suits you?" }]);
+  const t = await runTurn(s, "Which painkiller and how many mg can I take?", deps(llm));
+  assert.match(t.reply, /^I can't advise on medicines or doses/);
+  const s2 = newSession("s16", NOW);
+  const t2 = await runTurn(s2, "Is ibuprofen ok?", deps(scriptedLLM([{ content: "I can't advise on medicines, but a dentist can help." }])));
+  assert.equal(t2.reply, "I can't advise on medicines, but a dentist can help.");
+});
+
 test("Friday is closed and the next open day is returned", () => {
   const s = newSession("s5", NOW);
   const r = runTool(s.sandbox, "check_availability", { service: "cleaning", date: "الجمعة" }, { nowMs: NOW });

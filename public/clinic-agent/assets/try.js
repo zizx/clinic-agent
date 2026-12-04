@@ -765,8 +765,8 @@ function turnCard(t, open) {
     const a = s.attributes || {};
     let meta = "";
     if (s.name === "execute_tool") {
-      meta = a["gen_ai.tool.name"];
-      if (a["gen_ai.tool.call.result"]?.status === "requested_time_full_other_times_listed") meta += " · " + T.wm.fullAlt;
+      meta = [ltr(a["gen_ai.tool.name"] || "", "mono")];
+      if (a["gen_ai.tool.call.result"]?.status === "requested_time_full_other_times_listed") meta.push(" · ", h("span.wm-warn", { title: T.toolStatus.requested_time_full_other_times_listed }, T.wm.fullAlt));
     }
     else if (s.name === "chat") meta = `${usd(a["app.cost_usd"])}`;
     else if (s.name === "template_reply") meta = T.wm.noModel;
@@ -782,7 +782,7 @@ function turnCard(t, open) {
       type: "button", "aria-expanded": "false", "aria-controls": did,
       onclick: () => { const o = row.getAttribute("aria-expanded") === "true"; row.setAttribute("aria-expanded", String(!o)); detail.hidden = o; },
     },
-      h("span.wf-label", h(`span.k.k-${k}`), h("span.n", T.span[s.name] || s.name), h("span.wm", s.name === "execute_tool" || s.name === "chat" ? ltr(meta || "", "mono") : meta)),
+      h("span.wf-label", h(`span.k.k-${k}`), h("span.n", T.span[s.name] || s.name), h("span.wm", s.name === "chat" ? ltr(meta || "", "mono") : meta)),
       h("span.wf-track", h(`span.wf-bar.k-${k}${s.status !== "ok" ? ".bad" : ""}`, {
         style: { insetInlineStart: left + "%", width: `max(4px, ${width}%)`, animationDelay: (reducedMotion() ? 0 : i * 40) + "ms" },
       })),
@@ -840,7 +840,7 @@ function spanDetail(s) {
   } else {
     for (const [k, v] of Object.entries(a)) if (!/candidates/.test(k)) kv(k.replace(/^app\.|^gen_ai\./, ""), ltr(typeof v === "object" ? JSON.stringify(v) : String(v), "mono"));
   }
-  return [h("div", { style: { marginBlockEnd: "6px" } }, ltr(s.name, "mono"), " ", h(s.status === "ok" ? "span.status-ok" : "span.status-bad", ltr(s.status, "mono"))), h("dl.kv", rows)];
+  return [h("div", { dir: "ltr", style: { marginBlockEnd: "6px", textAlign: lang === "ar" ? "right" : "left" } }, ltr(s.name, "mono"), " ", h(s.status === "ok" ? "span.status-ok" : "span.status-bad", ltr(s.status, "mono"))), h("dl.kv", rows)];
 }
 
 // Pretty JSON with Arabic string values isolated RTL, so "د. ريم (اسم خيالي)" doesn't render mirrored in an LTR block.

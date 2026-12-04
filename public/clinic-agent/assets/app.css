@@ -732,3 +732,8 @@ a.seg-btn { text-decoration: none; display: inline-flex; align-items: center; }
   .cands .id { font-size: 11.5px; }
   .cands th { font-size: 10.5px; }
 }
+.wf-label .wm-warn { color: var(--c-tool); }
+.wf-detail pre.code { white-space: pre; overflow-x: auto; }
+/* Long waterfall meta drops under the span name instead of truncating */
+.wf-label { flex-wrap: wrap; row-gap: 3px; }
+.wf-label .wm { flex: 0 1 auto; max-width: 100%; }

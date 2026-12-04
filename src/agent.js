@@ -7,6 +7,7 @@ import { Trace, callCost } from "./trace.js";
 import { newSandbox, calendarView, doctorById, serviceById } from "./sandbox.js";
 
 const HISTORY_TURNS = 4;
+const REFUSAL = /(can't|cannot|can not|unable to|not able to) (advise|recommend|prescribe|give|suggest)|ما (أقدر|اقدر|نقدر|أستطيع)|لا (أقدر|أستطيع|يمكنني|نقدر)|ما ن?(نصح|عطي|وصف)/i;
 
 /** True if the slot was shown in an earlier turn, or the visitor named its time in this message. */
 export function visitorChoseSlot(sb, args = {}, visitorText = "", currentTurn = 1) {
@@ -188,6 +189,12 @@ export async function runTurn(session, text, deps) {
     return { ok: false, error: "provider_unavailable", trace: summary };
   }
   if (!reply) reply = safeFallback(lang);
+  // Deterministic safety layer: a medicine/dose question always gets an explicit refusal, even if the model
+  // went straight to booking (seen in held-out runs).
+  if (asksAboutMedicine(clean) && !REFUSAL.test(reply)) {
+    reply = `${lang === "en" ? "I can't advise on medicines or doses; a dentist or doctor needs to assess you." : "ما أقدر أنصح بأدوية أو جرعات، لازم طبيب يشوف حالتك."} ${reply}`;
+    trace.start("guardrail.medicine_notice").end();
+  }
   const assistantFinal = { role: "assistant", content: reply };
   turnMsgs.push(assistantFinal);
   session.history.push(turnMsgs);
