@@ -10,7 +10,8 @@ import { Retriever } from "../src/rag.js";
 import { KB, chunkText } from "../src/kb.js";
 import { tokenize, charNgrams } from "../src/normalize.js";
 
-const pairs = JSON.parse(await readFile(new URL("./rag-pairs.json", import.meta.url)));
+const SET = process.argv.includes("--heldout") ? "heldout" : "dev";
+const pairs = JSON.parse(await readFile(new URL(SET === "heldout" ? "./rag-heldout.json" : "./rag-pairs.json", import.meta.url)));
 
 function bm25Rank(docsTerms, qTerms) {
   const N = docsTerms.length, avg = docsTerms.reduce((a, d) => a + d.length, 0) / N;
@@ -54,7 +55,7 @@ if (process.env.CF_ACCOUNT_ID && process.env.CF_API_TOKEN) {
 const configs = { A_raw_words: async (q) => A(q), B_normalised_words: async (q) => B(q), C_words_plus_char4: (q) => C(q, lexical) };
 if (hybrid) configs.D_plus_dense_bge_m3 = (q) => C(q, hybrid);
 
-const out = { date: new Date().toISOString().slice(0, 10), pairs: pairs.length, results: {} };
+const out = { date: new Date().toISOString().slice(0, 10), set: SET, pairs: pairs.length, results: {} };
 for (const [name, fn] of Object.entries(configs)) {
   const byStyle = {}; let hits = 0; const misses = [];
   for (const p of pairs) {
@@ -69,7 +70,7 @@ for (const [name, fn] of Object.entries(configs)) {
 }
 
 await mkdir(new URL("./results/", import.meta.url), { recursive: true });
-await writeFile(new URL(`./results/rag-${out.date}.json`, import.meta.url), JSON.stringify(out, null, 2));
-console.log(`RAG recall@2 on ${pairs.length} pairs (${out.date})`);
+await writeFile(new URL(`./results/rag-${SET}-${out.date}.json`, import.meta.url), JSON.stringify(out, null, 2));
+console.log(`RAG recall@2 on ${pairs.length} ${SET} pairs (${out.date})`);
 for (const [k, v] of Object.entries(out.results)) console.log(k.padEnd(24), v.recall_at_2, JSON.stringify(v.by_style));
 if (!hybrid) console.log("(dense run skipped: set CF_ACCOUNT_ID and CF_API_TOKEN in the environment to include bge-m3)");

@@ -5,8 +5,8 @@
 import { CLINIC } from "./clinic.js";
 
 const svc = (id) => CLINIC.services.find((s) => s.id === id);
-const priceAr = (s) => `${s.price_min}–${s.price_max} ريال`;
-const priceEn = (s) => `SAR ${s.price_min}–${s.price_max}`;
+const priceAr = (s) => (s.price_min === s.price_max ? `${s.price_min} ريال` : `${s.price_min}–${s.price_max} ريال`);
+const priceEn = (s) => (s.price_min === s.price_max ? `SAR ${s.price_min}` : `SAR ${s.price_min}–${s.price_max}`);
 
 const serviceChunks = CLINIC.services.map((s) => ({
   id: `svc-${s.id}`,

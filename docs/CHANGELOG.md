@@ -104,3 +104,22 @@
 - Calls by provider: Cohere 44, Tenstorrent 7, DeepInfra 6.
 - **Trade-off accepted:** latency is still under the 3 s median target, and cost and cache improved a lot. This is a candidate for revisiting.
 - File: `eval/results/scenarios-2026-12-04-it7-routing.json`.
+
+## 2026-12-04: phase 4, held-out RAG set v0 + iteration 8 (Arabizi and pronoun suffixes)
+- **Held-out set v0:** `eval/rag-heldout.json`, 48 questions in 6 styles covering all 25 chunks. An independent sub-agent wrote it from the chunk list only, without seeing the code or the dev set.
+- **First measurement, before any change:** hybrid recall@2 **0.854**, with Hijazi 5/8 and Arabizi 4/6 the weakest. File: `eval/results/rag-heldout-2026-12-04.json`, v0 run, overwritten. The numbers are recorded here.
+- **Changes (general rules, not per-question patches):**
+  - Arabizi detection and transliteration (3→ع, 7→ح, sh→ش, …), with a small dictionary for spellings the rules get wrong;
+  - English KB words stay English inside Arabizi («fe parking 3ndkom»);
+  - pronoun suffixes («دوامكم→دوام») are stripped on both sides.
+- 1 new test (30 green).
+- **After:**
+
+  | Set | Before | After |
+  |---|---|---|
+  | Dev | 0.925 | **0.975** |
+  | Held-out v0 | 0.854 | **0.917** (Arabizi 6/6, Hijazi still 5/8) |
+
+  Files: `eval/results/rag-dev-2026-12-04.json`, `eval/results/rag-heldout-2026-12-04.json`.
+- **Caveat:** v0 misses were seen while making the changes, so 0.917 is no longer a clean held-out number. A fresh set (v2) is needed for the published figure.
+- **Remaining misses are semantic** (a maid who speaks only English → languages; swollen cheek → emergency; antibiotic → no-medical-advice). These need the dense bge-m3 layer, which requires the owner's Cloudflare token.

@@ -55,11 +55,69 @@ function lightStem(word) {
   for (const p of ["وال", "بال", "كال", "فال", "لل", "ال"]) {
     if (w.startsWith(p) && w.length - p.length >= 2) { w = w.slice(p.length); break; }
   }
+  // attached pronoun suffixes (دوامكم → دوام, عندهم → عند); applied to queries and chunks alike
+  if (!SYNONYMS[w]) {
+    for (const suf of ["كم", "هم", "ها", "نا"]) {
+      if (w.endsWith(suf) && w.length - suf.length >= 3) { w = w.slice(0, -suf.length); break; }
+    }
+  }
   return w;
 }
 
+// ---- Arabizi (Arabic typed in Latin letters and digits) → Arabic script ----
+const ARABIZI_WORDS = new Set(["abi", "abgha", "abga", "kam", "km", "bukra", "bokra", "wain", "wein", "wesh", "wsh", "shlon", "ana", "inta", "3ndkm", "mo3ed", "maw3ed", "mw3d", "dawam", "kashf", "tandheef", "tandeef", "tabyeedh", "tabyeed", "7ashwa", "s3r", "si3r", "wa9t", "wagt", "ma3", "fi", "feh", "fih", "3yada", "3eyada", "doktor", "dktor", "ldoktor", "el", "al", "3am", "ya5th", "yakhth"]);
+const ARABIZI_DICT = { dawam: "دوام", "3am": "عام", tandheef: "تنظيف", tandeef: "تنظيف", tandhif: "تنظيف", tabyeedh: "تبييض", tabyeed: "تبييض", tabyid: "تبييض", wagt: "وقت", wa9t: "وقت", el: "", al: "", fi: "في", ma3: "مع", doktor: "دكتور", dktor: "دكتور" };
+
+export function looksArabizi(text = "") {
+  const t = String(text).toLowerCase();
+  if (/[\u0600-\u06FF]/.test(t)) return false;
+  const toks = t.split(/[^a-z0-9]+/).filter(Boolean);
+  const mixed = toks.filter((w) => /[a-z]/.test(w) && /[235679]/.test(w)).length;
+  const known = toks.filter((w) => ARABIZI_WORDS.has(w)).length;
+  return mixed >= 1 || known >= 2;
+}
+
+export function arabiziToArabic(word) {
+  const w = word.toLowerCase();
+  if (ARABIZI_DICT[w] !== undefined) return ARABIZI_DICT[w];
+  let s = w.replace(/^(el|al)(?=[a-z0-9]{3,})/, "ال");
+  const rules = [["sh", "ش"], ["kh", "خ"], ["th", "ث"], ["dh", "ذ"], ["gh", "غ"], ["aa", "ا"], ["ee", "ي"], ["ii", "ي"], ["oo", "و"], ["ou", "و"], ["uu", "و"],
+    ["3", "ع"], ["7", "ح"], ["5", "خ"], ["2", "ا"], ["9", "ق"], ["8", "غ"], ["6", "ط"],
+    ["b", "ب"], ["t", "ت"], ["j", "ج"], ["h", "ه"], ["d", "د"], ["r", "ر"], ["z", "ز"], ["s", "س"], ["f", "ف"], ["q", "ق"], ["k", "ك"], ["l", "ل"],
+    ["m", "م"], ["n", "ن"], ["w", "و"], ["y", "ي"], ["g", "ق"], ["p", "ب"], ["v", "ف"], ["c", "ك"], ["x", "كس"]];
+  let out = "";
+  for (let i = 0; i < s.length;) {
+    const ch = s[i];
+    if (/[\u0600-\u06FF]/.test(ch)) { out += ch; i++; continue; }
+    const isFirst = out.length === 0, isLast = i === s.length - 1;
+    if ("aeiou".includes(ch) && !(s.slice(i, i + 2) in { aa: 1, ee: 1, ii: 1, oo: 1, ou: 1, uu: 1 })) {
+      if (isFirst) out += "ا";
+      else if (isLast && ch === "a") out += "ه";
+      else if (isLast && (ch === "i" || ch === "e")) out += "ي";
+      i++; continue;
+    }
+    const r = rules.find(([k]) => s.startsWith(k, i));
+    if (r) { out += r[1]; i += r[0].length; } else i++;
+  }
+  return out;
+}
+
+// English words that may appear inside Arabizi ("fe parking 3ndkom?") stay English.
+let englishVocab = null;
+export function setEnglishVocab(words) { englishVocab = new Set(words); }
+
+export function deArabizi(text = "") {
+  if (!looksArabizi(text)) return text;
+  return String(text).toLowerCase().split(/(\s+)/).map((w) => {
+    const bare = w.replace(/[^a-z0-9]/g, "");
+    if (!/[a-z]/.test(bare)) return w;
+    if (englishVocab?.has(bare) && !ARABIZI_WORDS.has(bare)) return bare;
+    return arabiziToArabic(bare);
+  }).join("");
+}
+
 export function tokenize(text = "") {
-  const norm = normalizeArabic(text);
+  const norm = normalizeArabic(deArabizi(text));
   if (!norm) return [];
   const out = [];
   for (const raw of norm.split(" ")) {
@@ -79,7 +137,7 @@ function stemEn(w) {
 }
 
 export function charNgrams(text = "", n = 4) {
-  const norm = normalizeArabic(text).replace(/\s+/g, "_");
+  const norm = normalizeArabic(deArabizi(text)).replace(/\s+/g, "_");
   const grams = [];
   const padded = `_${norm}_`;
   for (let i = 0; i + n <= padded.length; i++) grams.push(padded.slice(i, i + n));

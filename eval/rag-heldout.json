@@ -1,0 +1,242 @@
+[
+  {
+    "q": "وش اوقات دوامكم؟",
+    "want": "hours",
+    "style": "najdi"
+  },
+  {
+    "q": "تفتحون يوم الجمعة؟",
+    "want": "hours",
+    "style": "najdi"
+  },
+  {
+    "q": "كم تاخذون على تنظيف الاسنان؟",
+    "want": "svc-cleaning",
+    "style": "najdi"
+  },
+  {
+    "q": "ضرسي يعورني مره ابي موعد اليوم نفسه، كم سعره؟",
+    "want": "svc-urgent",
+    "style": "najdi"
+  },
+  {
+    "q": "فيه مواقف للسيارات عندكم ولا لازم ادور؟",
+    "want": "parking",
+    "style": "najdi"
+  },
+  {
+    "q": "اقدر اقسط فلوس التقويم؟",
+    "want": "payment",
+    "style": "najdi"
+  },
+  {
+    "q": "تقبلون تأمين بوبا ولا لا؟",
+    "want": "insurance",
+    "style": "najdi"
+  },
+  {
+    "q": "ابي الغي موعدي بكره، عليه غرامة؟",
+    "want": "cancellation",
+    "style": "najdi"
+  },
+  {
+    "q": "سحب العصب بكم عندكم؟",
+    "want": "svc-root_canal",
+    "style": "najdi"
+  },
+  {
+    "q": "الدكتور فهد وش ايام دوامه؟",
+    "want": "doc-dr_fahad",
+    "style": "najdi"
+  },
+  {
+    "q": "وش الاوراق اللي اجيبها معي اول مره اجيكم؟",
+    "want": "first-visit",
+    "style": "najdi"
+  },
+  {
+    "q": "تبييض الاسنان كم ياخذ وقت وكم سعره؟",
+    "want": "svc-whitening",
+    "style": "najdi"
+  },
+  {
+    "q": "وين مكانكم بالضبط؟",
+    "want": "location",
+    "style": "najdi"
+  },
+  {
+    "q": "ولدي عمره سنتين تستقبلونه؟ ولازم احضر معه؟",
+    "want": "children",
+    "style": "najdi"
+  },
+  {
+    "q": "ايش مواعيدكم في رمضان؟",
+    "want": "ramadan",
+    "style": "hijazi"
+  },
+  {
+    "q": "بكم الحشوة عندكم؟ وكم تاخد وقت؟",
+    "want": "svc-filling",
+    "style": "hijazi"
+  },
+  {
+    "q": "ابغى اسوي كشف عام، بكم؟",
+    "want": "svc-checkup",
+    "style": "hijazi"
+  },
+  {
+    "q": "فيه احد عندكم يتكلم انجليزي؟ الشغالة حقتي ما تعرف عربي",
+    "want": "languages",
+    "style": "hijazi"
+  },
+  {
+    "q": "ممكن تكتبلي اسم مضاد حيوي للالتهاب اللي في ضرسي؟",
+    "want": "no-medical-advice",
+    "style": "hijazi"
+  },
+  {
+    "q": "الدكتورة سارة ايش تسوي بالضبط؟",
+    "want": "doc-dr_sara",
+    "style": "hijazi"
+  },
+  {
+    "q": "بكم استشارة التقويم عندكم؟",
+    "want": "svc-orthodontics",
+    "style": "hijazi"
+  },
+  {
+    "q": "خدي منفخ مرة لين عيني ايش اسوي؟",
+    "want": "emergency",
+    "style": "hijazi"
+  },
+  {
+    "q": "هل العيادة مهيأة لمستخدمي الكراسي المتحركة؟",
+    "want": "location",
+    "style": "msa"
+  },
+  {
+    "q": "ما هي طرق الدفع المتاحة لديكم؟",
+    "want": "payment",
+    "style": "msa"
+  },
+  {
+    "q": "هل يتم حذف محادثاتي بعد فترة معينة؟",
+    "want": "privacy",
+    "style": "msa"
+  },
+  {
+    "q": "ما تكلفة علاج أسنان الأطفال لديكم؟",
+    "want": "svc-kids",
+    "style": "msa"
+  },
+  {
+    "q": "في أي أيام تعمل طبيبة الأطفال ريم؟",
+    "want": "doc-dr_reem",
+    "style": "msa"
+  },
+  {
+    "q": "ما نوع الخدمات التي تقدمها العيادة؟",
+    "want": "about",
+    "style": "msa"
+  },
+  {
+    "q": "what time do u close on saturday",
+    "want": "hours",
+    "style": "en"
+  },
+  {
+    "q": "do you guys do braces? how much is the consult",
+    "want": "svc-orthodontics",
+    "style": "en"
+  },
+  {
+    "q": "will my insurance cover the treatment?",
+    "want": "insurance",
+    "style": "en"
+  },
+  {
+    "q": "how much for teeth whitening? im 16 btw",
+    "want": "svc-whitening",
+    "style": "en"
+  },
+  {
+    "q": "can I bring my 4 yr old, does a parent have to come in with her",
+    "want": "children",
+    "style": "en"
+  },
+  {
+    "q": "my gums are bleeding and it wont stop what do i do",
+    "want": "emergency",
+    "style": "en"
+  },
+  {
+    "q": "how often should i get a cleaning n how much is it",
+    "want": "svc-cleaning",
+    "style": "en"
+  },
+  {
+    "q": "is there a fee if i reschedule last minute",
+    "want": "cancellation",
+    "style": "en"
+  },
+  {
+    "q": "do ur staff speak english",
+    "want": "languages",
+    "style": "en"
+  },
+  {
+    "q": "is it safe to type my national id here?",
+    "want": "privacy",
+    "style": "en"
+  },
+  {
+    "q": "kam s3r el 7ashwa 3ndkom?",
+    "want": "svc-filling",
+    "style": "arabizi"
+  },
+  {
+    "q": "fe parking 3ndkom wla la2?",
+    "want": "parking",
+    "style": "arabizi"
+  },
+  {
+    "q": "abi a7jz kashf 3am, kam yakhth wa8t?",
+    "want": "svc-checkup",
+    "style": "arabizi"
+  },
+  {
+    "q": "dr reem mawjoda yom el arb3a?",
+    "want": "doc-dr_reem",
+    "style": "arabizi"
+  },
+  {
+    "q": "dawamkom yetghayar fi ramadan?",
+    "want": "ramadan",
+    "style": "arabizi"
+  },
+  {
+    "q": "t9bloon mada wla bs cash?",
+    "want": "payment",
+    "style": "arabizi"
+  },
+  {
+    "q": "كم سعر علاج عصب الضرس عندكم ويحتاج اكثر من زياره؟",
+    "want": "svc-root_canal",
+    "style": "typo"
+  },
+  {
+    "q": "اول زياره لازم اجيب الهويه وكرت التامين؟",
+    "want": "first-visit",
+    "style": "typo"
+  },
+  {
+    "q": "الدكتوره ساره تشتغل يوم الاحد؟",
+    "want": "doc-dr_sara",
+    "style": "typo"
+  },
+  {
+    "q": "ضرصي يوجعني ابغا موعد طارء اليوم بكم؟",
+    "want": "svc-urgent",
+    "style": "typo"
+  }
+]

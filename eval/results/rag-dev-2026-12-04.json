@@ -1,0 +1,175 @@
+{
+  "date": "2026-12-04",
+  "set": "dev",
+  "pairs": 40,
+  "results": {
+    "A_raw_words": {
+      "recall_at_2": 0.575,
+      "by_style": {
+        "najdi": "5/15",
+        "msa": "8/10",
+        "en": "10/13",
+        "arabizi": "0/2"
+      },
+      "misses": [
+        {
+          "q": "متى تفتحون؟",
+          "want": "hours",
+          "got": []
+        },
+        {
+          "q": "دوامكم يوم السبت متى؟",
+          "want": "hours",
+          "got": [
+            "privacy"
+          ]
+        },
+        {
+          "q": "what time do you close?",
+          "want": "hours",
+          "got": [
+            "no-medical-advice",
+            "first-visit"
+          ]
+        },
+        {
+          "q": "wa9t el dawam?",
+          "want": "hours",
+          "got": []
+        },
+        {
+          "q": "وين مكانكم بالضبط؟",
+          "want": "location",
+          "got": []
+        },
+        {
+          "q": "أين يقع موقع العيادة؟",
+          "want": "location",
+          "got": [
+            "parking",
+            "no-medical-advice"
+          ]
+        },
+        {
+          "q": "فيه باركنق عندكم؟",
+          "want": "parking",
+          "got": []
+        },
+        {
+          "q": "kam si3r el tabyeedh?",
+          "want": "svc-whitening",
+          "got": []
+        },
+        {
+          "q": "do you do braces?",
+          "want": "svc-orthodontics",
+          "got": [
+            "no-medical-advice",
+            "first-visit"
+          ]
+        },
+        {
+          "q": "تستقبلون البزران؟",
+          "want": "children",
+          "got": []
+        },
+        {
+          "q": "تقبلون تأمين؟",
+          "want": "insurance",
+          "got": []
+        },
+        {
+          "q": "do you take insurance?",
+          "want": "insurance",
+          "got": [
+            "first-visit",
+            "no-medical-advice"
+          ]
+        },
+        {
+          "q": "اقدر ادفع بمدى؟",
+          "want": "payment",
+          "got": []
+        },
+        {
+          "q": "هل يوجد تقسيط؟",
+          "want": "payment",
+          "got": [
+            "insurance"
+          ]
+        },
+        {
+          "q": "ضرسي ينزف وما وقف",
+          "want": "emergency",
+          "got": []
+        },
+        {
+          "q": "مين دكتورة الأطفال؟",
+          "want": "doc-dr_reem",
+          "got": [
+            "children",
+            "svc-kids"
+          ]
+        },
+        {
+          "q": "تتكلمون انجليزي؟",
+          "want": "languages",
+          "got": []
+        }
+      ]
+    },
+    "B_normalised_words": {
+      "recall_at_2": 0.9,
+      "by_style": {
+        "najdi": "12/15",
+        "msa": "10/10",
+        "en": "12/13",
+        "arabizi": "2/2"
+      },
+      "misses": [
+        {
+          "q": "do you do braces?",
+          "want": "svc-orthodontics",
+          "got": [
+            "doc-dr_fahad",
+            "payment"
+          ]
+        },
+        {
+          "q": "اقدر ادفع بمدى؟",
+          "want": "payment",
+          "got": []
+        },
+        {
+          "q": "ضرسي ينزف وما وقف",
+          "want": "emergency",
+          "got": []
+        },
+        {
+          "q": "تتكلمون انجليزي؟",
+          "want": "languages",
+          "got": []
+        }
+      ]
+    },
+    "C_words_plus_char4": {
+      "recall_at_2": 0.975,
+      "by_style": {
+        "najdi": "15/15",
+        "msa": "10/10",
+        "en": "12/13",
+        "arabizi": "2/2"
+      },
+      "misses": [
+        {
+          "q": "do you do braces?",
+          "want": "svc-orthodontics",
+          "got": [
+            "parking",
+            "doc-dr_fahad"
+          ]
+        }
+      ]
+    }
+  }
+}

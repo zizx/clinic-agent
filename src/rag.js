@@ -3,7 +3,7 @@
 // (bge-m3 via Workers AI) using reciprocal-rank fusion. A confidence gate decides
 // whether anything is sent to the model at all.
 
-import { tokenize, charNgrams, normalizeArabic } from "./normalize.js";
+import { tokenize, charNgrams, normalizeArabic, setEnglishVocab } from "./normalize.js";
 import { KB, chunkText } from "./kb.js";
 
 class BM25 {
@@ -75,6 +75,7 @@ export class Retriever {
     this.vectors = vectors;
     this.embed = embed;
     const texts = chunks.map(chunkText);
+    setEnglishVocab(chunks.flatMap((c) => String(c.en).toLowerCase().split(/[^a-z]+/).filter((w) => w.length >= 3)));
     this.wordIndex = new BM25(texts.map(tokenize));
     this.charIndex = new BM25(texts.map((t) => charNgrams(t, 4)));
   }
