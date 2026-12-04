@@ -1,7 +1,11 @@
 // OpenAI-compatible chat-completions client. Works with OpenRouter directly or through
 // Cloudflare AI Gateway (which adds caching, logging and the $ spend limit).
 
-export function openAICompatibleLLM({ baseUrl, apiKey, model, extraHeaders = {}, fetchImpl = fetch, providerPrefs = true }) {
+// Pinned routing: one cheap fp8 provider first, so the static prompt prefix stays cached across sessions;
+// never silently fall back to 4-bit endpoints. Data-collecting providers are excluded.
+export const DEFAULT_ROUTING = { order: ["cohere/fp8", "tenstorrent/fp8", "deepinfra/fp8"], allow_fallbacks: true, quantizations: ["fp8", "bf16", "fp16"], data_collection: "deny", require_parameters: true };
+
+export function openAICompatibleLLM({ baseUrl, apiKey, model, extraHeaders = {}, fetchImpl = fetch, providerPrefs = true, routing = DEFAULT_ROUTING }) {
   return {
     model,
     async chat({ messages, tools, sessionId, maxTokens = 320, temperature = 0.2 }) {
@@ -17,7 +21,7 @@ export function openAICompatibleLLM({ baseUrl, apiKey, model, extraHeaders = {},
       };
       if (providerPrefs) {
         // OpenRouter: never route to providers that store/train on prompts; require tool support.
-        body.provider = { data_collection: "deny", require_parameters: true };
+        body.provider = { ...routing };
       }
       const res = await fetchImpl(`${baseUrl.replace(/\/$/, "")}/chat/completions`, {
         method: "POST",

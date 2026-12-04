@@ -86,3 +86,21 @@
 
 - **Cost did not fall:** $0.0056 to $0.0063 per run, with the median per conversation at $0.000111 (was $0.000109). Cached input fell from 61.6k to 36.7k tokens because OpenRouter spread calls across 15 providers, and each provider has its own cache. Next: pin provider routing.
 - File: `eval/results/scenarios-2026-12-04-it6-shortprompt.json`.
+
+## 2026-12-04: iteration 7, pinned provider routing
+- OpenRouter routing order is now `cohere/fp8 → tenstorrent/fp8 → deepinfra/fp8`, with fallbacks allowed and fp4 endpoints excluded. `data_collection: deny` is kept. The aim is that the static prompt prefix stays cached across sessions.
+- **Full suite, 1 run:**
+
+  | Metric | iteration 6 | iteration 7 |
+  |---|---|---|
+  | Pass | 36/36 | **36/36** |
+  | Cached input | 36.7k (50%) | **52.5k of 72.7k (72%)** |
+  | Run cost | $0.0063 | **$0.0025 (−60%)** |
+  | Median cost per conversation | $0.000111 | **$0.000052** |
+  | Model calls per message | 1.32 | 1.30 |
+  | Median latency | 1315 ms | **1644 ms (worse)** |
+  | p95 latency | 2939 ms | **3247 ms (worse)** |
+
+- Calls by provider: Cohere 44, Tenstorrent 7, DeepInfra 6.
+- **Trade-off accepted:** latency is still under the 3 s median target, and cost and cache improved a lot. This is a candidate for revisiting.
+- File: `eval/results/scenarios-2026-12-04-it7-routing.json`.
