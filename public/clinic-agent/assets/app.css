@@ -784,3 +784,23 @@ a.seg-btn { text-decoration: none; display: inline-flex; align-items: center; }
   .res-pending { white-space: normal; flex: 1 1 auto !important; }
   .credit { font-size: 12px; white-space: nowrap; }
 }
+
+/* "How it was tested" disclosure inside the strip */
+.strip { position: relative; }
+.res-how { display: inline-flex; align-items: center; gap: 4px; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 500;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; cursor: pointer; min-height: 24px; }
+.res-how:hover { text-decoration-thickness: 2px; }
+.res-how .chev { width: 13px; height: 13px; flex: none; transition: transform .18s var(--ease); }
+.res-how[aria-expanded="true"] .chev { transform: rotate(180deg); }
+.res-panel { flex-basis: 100%; display: grid; gap: 6px; padding: 10px 14px; margin-block: 4px 2px; border-radius: 12px;
+  background: var(--paper); border: 1px solid var(--line); color: var(--ink-2); font-size: 13px; max-width: 86ch; }
+.res-panel p { display: block; margin: 0; white-space: normal; }
+.res-panel b { color: var(--ink); font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .res-how .chev { transition: none; } }
+@media (max-width: 560px) { .res-panel { font-size: 12.5px; } }
+
+/* Phones: the strip has only two figures now, so let it wrap; "How it was tested" must stay visible */
+@media (max-width: 560px) {
+  .strip .res { flex-wrap: wrap; overflow: visible; white-space: normal; -webkit-mask-image: none; mask-image: none; row-gap: 0; }
+  .strip .res > * { flex: 0 1 auto; }
+}

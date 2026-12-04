@@ -719,32 +719,44 @@ async function loadExample(box) {
 }
 
 /* ---------------- results strip + credit ---------------- */
-// Numbers come only from ../results.json (owned by the backend). Expected shape, every field optional:
-// { "scenario_runs": {"passed": n, "total": n}, "heldout_retrieval": {"score": x, "metric": "recall@2"}, "cost_per_conversation_usd": x,
-//   "method_url": "https://…" }
+// Numbers come only from ../results.json (a copy of eval/public-results.json, owned by the backend).
+// Fields read (all optional): scenario_runs {passed,total}, heldout_retrieval {score}, cost_per_conversation_usd,
+// method_url, failure_note {en, ar}.
 const PROOF_URL = "https://projects.bot-matic.com/clinic-agent/";
+const arrow = () => h("span.arr", { "aria-hidden": "true" }, lang === "ar" ? " ←" : " →");
 function resultsStrip() {
   const res = h("p.res", h("span.res-label", T.resultsLabel), h("span.res-pending", T.resPending));
-  const credit = h("p.credit", T.credit, " · ",
-    h("a", { href: PROOF_URL, rel: "noopener" }, T.creditLink, h("span.arr", { "aria-hidden": "true" }, lang === "ar" ? " ←" : " →")));
-  const strip = h("div.strip", { role: "note", "aria-label": T.resultsLabel }, res, credit);
+  const credit = h("p.credit", T.credit, " · ", h("a", { href: PROOF_URL, rel: "noopener" }, T.creditLink, arrow()));
+  const panel = h("div.res-panel", { id: "res-panel", hidden: true });
+  const strip = h("div.strip", { role: "note", "aria-label": T.resultsLabel }, res, credit, panel);
   fetch("../results.json", { headers: { accept: "application/json" } })
     .then((r) => (r.ok ? r.json() : null))
     .then((d) => {
       if (!d) return;
-      const parts = [];
       const sr = d.scenario_runs;
-      if (sr && Number.isFinite(sr.passed) && Number.isFinite(sr.total)) parts.push(T.resScenarios(sr.passed, sr.total));
-      const hr = d.heldout_retrieval;
-      const score = typeof hr === "number" ? hr : hr?.score;
-      if (Number.isFinite(score)) parts.push(T.resRetrieval(score.toFixed(2), hr?.metric));
-      if (Number.isFinite(d.cost_per_conversation_usd)) parts.push(T.resCost(usd(d.cost_per_conversation_usd)));
-      if (!parts.length) return;
+      const hasRuns = sr && Number.isFinite(sr.passed) && Number.isFinite(sr.total);
       const items = [];
-      parts.forEach((p, i) => { if (i) items.push(h("span.sep", { "aria-hidden": "true" }, "·")); items.push(h("span.res-item", p)); });
-      const how = d.method_url || PROOF_URL;
-      res.replaceChildren(h("span.res-label", icon.check(), T.resultsLabel), ...items,
-        h("span.sep", { "aria-hidden": "true" }, "·"), h("a.res-how", { href: how, rel: "noopener" }, T.resHow, h("span.arr", { "aria-hidden": "true" }, lang === "ar" ? " ←" : " →")));
+      const add = (node) => { if (items.length) items.push(h("span.sep", { "aria-hidden": "true" }, "·")); items.push(node); };
+      if (hasRuns) add(h("span.res-item", T.resScenarios(sr.passed, sr.total)));
+      if (Number.isFinite(d.cost_per_conversation_usd)) add(h("span.res-item", T.resCost(usd(d.cost_per_conversation_usd))));
+      if (!items.length) return;
+
+      // "How it was tested": a short note in place, the full method on the proof page.
+      const failed = hasRuns ? sr.total - sr.passed : 0;
+      const note = d.failure_note?.[lang] || (failed > 0 ? T.resWhyFailed(failed) : null);
+      const score = typeof d.heldout_retrieval === "number" ? d.heldout_retrieval : d.heldout_retrieval?.score;
+      panel.replaceChildren(
+        note ? h("p", h("b", T.resWhyTitle(failed)), " ", note) : null,
+        Number.isFinite(score) ? h("p", T.resRetrievalNote(score.toFixed(3))) : null,
+        h("p", h("a", { href: d.method_url || PROOF_URL, rel: "noopener" }, T.resFullMethod, arrow())));
+      const how = h("button.res-how", { type: "button", "aria-expanded": "false", "aria-controls": "res-panel" }, T.resHow, chev());
+      how.addEventListener("click", () => {
+        const open = how.getAttribute("aria-expanded") === "true";
+        how.setAttribute("aria-expanded", String(!open));
+        panel.hidden = open;
+      });
+      add(how);
+      res.replaceChildren(h("span.res-label", icon.check(), T.resultsLabel), ...items);
     })
     .catch(() => { /* placeholder stays */ });
   return strip;
@@ -851,6 +863,8 @@ function spanDetail(s) {
     kv(T.model, ltr(a["gen_ai.response.model"] || a["gen_ai.request.model"] || "", "mono"));
     kv(T.tTokens, ltr(`${int(a["gen_ai.usage.input_tokens"])} ${T.tokIn} · ${int(a["gen_ai.usage.cached_input_tokens"])} ${T.tokCached} · ${int(a["gen_ai.usage.output_tokens"])} ${T.tokOut}`));
     kv(T.tCost, ltr(usd(a["app.cost_usd"]), "mono"));
+    if (a["app.reasoning_tokens"] != null) kv(T.reasoningTokens, ltr(int(a["app.reasoning_tokens"]), "mono"));
+    if (a["app.finish_reason"]) kv(T.finishReason, ltr(a["app.finish_reason"], "mono"));
     const req = a["app.tool_calls_requested"] || [];
     if (req.length) kv(T.toolsRequested, ltr(req.join(", "), "mono"));
     if (a["error.type"]) kv("error", h("span.status-bad", a["error.type"]));
