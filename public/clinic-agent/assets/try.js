@@ -124,7 +124,8 @@ function buildChat() {
   renderWelcome();
   renderTurns();
   renderBlock();
-  scrollChat(false);
+  // First visit: stay at the top so the header, results strip and starters are what a phone shows first.
+  if (S.items.length || S.block) scrollChat(false);
 }
 
 function renderTurns() {
