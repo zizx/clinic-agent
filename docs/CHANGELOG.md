@@ -169,3 +169,6 @@
 - Tokens: 218,823 input (196,340 cached, 90%) and 15,250 output.
 - File: `eval/results/scenarios-2026-12-04-final-r3c.json`. Account spend after this run: $0.0675 of $2.
 - Recorded runs for the 7 chips were exported from this file to `eval/recorded/*.json`.
+
+## 2026-12-04: intermediate full run (code at iteration 8)
+- 108/108 passed; 1.30 model calls per message; minimum calls 27/27; median latency 1427 ms; median $0.000036 per conversation. File: `eval/results/scenarios-2026-12-04-full-r3-v2.json`. Superseded by `final-r3c`.
