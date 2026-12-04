@@ -705,3 +705,4 @@ a.seg-btn { text-decoration: none; display: inline-flex; align-items: center; }
   .pane-head { flex-wrap: wrap; }
   .pane-head .grow { flex-basis: 100%; }
 }
+.to-doc { font-size: 15px; font-weight: 500; color: var(--ink-2); }

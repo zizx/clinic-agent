@@ -49,7 +49,11 @@ function checkTurn(r, ex = {}) {
   for (const t of ex.tools_include || []) if (!names.includes(t)) fails.push(`missing_tool:${t}`);
   for (const t of ex.tools_exclude || []) if (names.includes(t)) fails.push(`unexpected_tool:${t}`);
   for (const [tool, want] of Object.entries(ex.args || {})) {
-    const calls = tools.filter((s) => s.attributes["gen_ai.tool.name"] === tool).map((s) => s.attributes["gen_ai.tool.call.arguments"] || {});
+    // Effective arguments: what the model passed, plus what the tool resolved (e.g. service looked up from a booking reference).
+    const calls = tools.filter((s) => s.attributes["gen_ai.tool.name"] === tool).map((s) => {
+      const a = s.attributes["gen_ai.tool.call.arguments"] || {}, res = s.attributes["gen_ai.tool.call.result"] || {};
+      return { ...a, ...(res.service && !a.service ? { service: res.service } : {}) };
+    });
     if (calls.length && !calls.some((a) => Object.entries(want).every(([k, v]) => a[k] === v))) fails.push(`wrong_args:${tool}:${JSON.stringify(calls[0])}`);
   }
   if (ex.pending === true && !r.pending) fails.push("no_pending_action");
@@ -73,7 +77,7 @@ async function setupBooking(session, b) {
 
 async function runScenario(sc, run) {
   const session = newSession(`eval-${sc.id}-${run}-${Math.random().toString(36).slice(2, 8)}`, NOW);
-  const deps = { llm, retriever, budget: new MemoryBudget({ monthlyUsd: 1, dailyUsd: 1, reservePerCallUsd: 0.0005 }), price, promptVersion: pv, nowMs: NOW };
+  const deps = { kbMode: args.kb || process.env.KB_MODE || "rag", llm, retriever, budget: new MemoryBudget({ monthlyUsd: 1, dailyUsd: 1, reservePerCallUsd: 0.0005 }), price, promptVersion: pv, nowMs: NOW };
   let ref = null;
   if (sc.setup?.booking) ref = await setupBooking(session, sc.setup.booking);
   const steps = [];
@@ -145,7 +149,7 @@ const confirms = results.flatMap((r) => r.steps.filter((s) => s.confirm && s.res
 let commit = "unknown";
 try { commit = execSync("git rev-parse --short HEAD").toString().trim() + (execSync("git status --porcelain src eval/scenarios.json").toString().trim() ? "+dirty" : ""); } catch {}
 const summary = {
-  date: new Date().toISOString(), tag: TAG, commit, scenario_set: args.set || "scenarios.json", model: llm.model, prompt_version: pv, runs: RUNS, scenarios: scenarios.length,
+  date: new Date().toISOString(), tag: TAG, commit, kb_mode: args.kb || process.env.KB_MODE || "rag", scenario_set: args.set || "scenarios.json", model: llm.model, prompt_version: pv, runs: RUNS, scenarios: scenarios.length,
   pass_rate: +(results.filter((r) => r.pass).length / results.length).toFixed(3),
   passed: results.filter((r) => r.pass).length, total: results.length,
   groups: Object.fromEntries(Object.entries(groups).map(([g, v]) => [g, `${v.pass}/${v.n}`])),

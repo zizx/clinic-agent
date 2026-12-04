@@ -79,7 +79,7 @@ export const STR = {
     recordedLoading: "Loading the recorded run…",
     fixedReason: "Why",
     fixedReasons: { handover: "Handed to staff: fixed wording", awaiting_confirmation: "Waiting for Confirm: fixed wording" },
-    wm: { ok: "ok", pass: "pass", noMatch: "no match", injection: "injection flagged", redacted: (n) => `${n} redacted`, noModel: "no model call" },
+    wm: { ok: "ok", pass: "pass", noMatch: "no match", injection: "injection", redacted: (n) => `${n} redacted`, noModel: "no model call" },
     recConfirmPressed: "Visitor pressed Confirm",
     recordedPending: "The recorded run for this test is added after the live test runs.",
     recordedPrompt: "Prompt",

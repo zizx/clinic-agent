@@ -1,0 +1,481 @@
+{
+  "date": "2026-12-04",
+  "set": "heldout-v3",
+  "pairs": 60,
+  "results": {
+    "A_raw_words": {
+      "recall_at_2": 0.533,
+      "by_style": {
+        "najdi": "6/14",
+        "hijazi": "6/12",
+        "msa": "5/6",
+        "en": "7/12",
+        "arabizi": "5/10",
+        "typo": "3/6"
+      },
+      "misses": [
+        {
+          "q": "ولدي عمره سنة ونص وطلعت له سنون، ينفع اجيبه عندكم؟",
+          "want": "children",
+          "got": [
+            "svc-whitening"
+          ]
+        },
+        {
+          "q": "الدكتور اللي يركب التقويم وش الايام اللي يداوم فيها؟",
+          "want": "doc-dr_fahad",
+          "got": [
+            "payment",
+            "svc-orthodontics"
+          ]
+        },
+        {
+          "q": "ابوي على كرسي متحرك، العيادة فيها درج ولا بالدور الارضي؟",
+          "want": "location",
+          "got": [
+            "parking",
+            "no-medical-advice"
+          ]
+        },
+        {
+          "q": "تاخذون تقسيط على الحشوات ولا لازم كاش؟",
+          "want": "payment",
+          "got": [
+            "insurance",
+            "cancellation"
+          ]
+        },
+        {
+          "q": "من زمان ما شيكت على اسناني، كم الكشف العادي عندكم؟",
+          "want": "svc-checkup",
+          "got": [
+            "emergency",
+            "insurance"
+          ]
+        },
+        {
+          "q": "خدي منتفخ لين تحت عيني وحرارتي مرتفعة وش اسوي؟",
+          "want": "emergency",
+          "got": []
+        },
+        {
+          "q": "ابي اي احد يكتب لي مضاد حيوي من هنا على طول",
+          "want": "no-medical-advice",
+          "got": [
+            "insurance",
+            "hours"
+          ]
+        },
+        {
+          "q": "تأميني من شركتي، يمشي عندكم ولا ادفع من جيبي؟",
+          "want": "insurance",
+          "got": [
+            "hours",
+            "svc-root_canal"
+          ]
+        },
+        {
+          "q": "إيش هي عيادتكم بالضبط؟ تسووا تجميل ولا بس علاج عادي؟",
+          "want": "about",
+          "got": [
+            "doc-dr_fahad",
+            "children"
+          ]
+        },
+        {
+          "q": "أبغى أشيل الجير من أسناني، كم بيكلفني؟",
+          "want": "svc-cleaning",
+          "got": [
+            "hours",
+            "svc-root_canal"
+          ]
+        },
+        {
+          "q": "الدكتورة حقت البزورة إيش الأيام اللي تكون موجودة؟",
+          "want": "doc-dr_reem",
+          "got": []
+        },
+        {
+          "q": "بنتي عندها تسوس وأبغى أعرف علاج الأطفال كم يطلع تقريبا",
+          "want": "svc-kids",
+          "got": [
+            "doc-dr_fahad",
+            "svc-root_canal"
+          ]
+        },
+        {
+          "q": "زوجي أجنبي وما يتكلم عربي، في أحد عندكم يفهم عليه؟",
+          "want": "languages",
+          "got": [
+            "children",
+            "emergency"
+          ]
+        },
+        {
+          "q": "بنتي عمرها ١٦ وتبغى تبيض أسنانها، ينفع؟",
+          "want": "svc-whitening",
+          "got": []
+        },
+        {
+          "q": "ما الإجراء المتبع إذا تكرر تغيبي عن المواعيد؟",
+          "want": "cancellation",
+          "got": []
+        },
+        {
+          "q": "is there parkin close to the door? my knee is bad",
+          "want": "parking",
+          "got": [
+            "emergency",
+            "location"
+          ]
+        },
+        {
+          "q": "how much 2 fix a cavity",
+          "want": "svc-filling",
+          "got": [
+            "svc-kids",
+            "children"
+          ]
+        },
+        {
+          "q": "my kid is scared of dentists, whos the doc for kids n what days is she in",
+          "want": "doc-dr_reem",
+          "got": [
+            "parking",
+            "privacy"
+          ]
+        },
+        {
+          "q": "can u tell me if my gum swelling is an infection or not",
+          "want": "no-medical-advice",
+          "got": [
+            "emergency",
+            "svc-checkup"
+          ]
+        },
+        {
+          "q": "need a quick checkup b4 my trip, price?",
+          "want": "svc-checkup",
+          "got": [
+            "svc-root_canal",
+            "svc-kids"
+          ]
+        },
+        {
+          "q": "kam se3r el tanzeef? asnani feha 7jar",
+          "want": "svc-cleaning",
+          "got": []
+        },
+        {
+          "q": "ebni 3omra 5 snin, kam cost 3laj el atfal 3ndkom?",
+          "want": "svc-kids",
+          "got": []
+        },
+        {
+          "q": "tameeni mn el sherka, y3tamdoonah 3ndkom?",
+          "want": "insurance",
+          "got": []
+        },
+        {
+          "q": "abi alghi maw3edi, la7ig ela kam sa3a gabl without fees?",
+          "want": "cancellation",
+          "got": []
+        },
+        {
+          "q": "3laj el 3asab kam ykalif roughly?",
+          "want": "svc-root_canal",
+          "got": []
+        },
+        {
+          "q": "متا تفتحون يوم السبت",
+          "want": "hours",
+          "got": [
+            "privacy"
+          ]
+        },
+        {
+          "q": "ابي اسوي تشييك عام كم سعرالكشف",
+          "want": "svc-checkup",
+          "got": []
+        },
+        {
+          "q": "كمسعر الحشوه للضرس",
+          "want": "svc-filling",
+          "got": []
+        }
+      ]
+    },
+    "B_normalised_words": {
+      "recall_at_2": 0.7,
+      "by_style": {
+        "najdi": "12/14",
+        "hijazi": "6/12",
+        "msa": "6/6",
+        "en": "8/12",
+        "arabizi": "6/10",
+        "typo": "4/6"
+      },
+      "misses": [
+        {
+          "q": "ولدي عمره سنة ونص وطلعت له سنون، ينفع اجيبه عندكم؟",
+          "want": "children",
+          "got": [
+            "doc-dr_reem",
+            "svc-whitening"
+          ]
+        },
+        {
+          "q": "تأميني من شركتي، يمشي عندكم ولا ادفع من جيبي؟",
+          "want": "insurance",
+          "got": []
+        },
+        {
+          "q": "إيش هي عيادتكم بالضبط؟ تسووا تجميل ولا بس علاج عادي؟",
+          "want": "about",
+          "got": [
+            "children",
+            "insurance"
+          ]
+        },
+        {
+          "q": "أبغى أشيل الجير من أسناني، كم بيكلفني؟",
+          "want": "svc-cleaning",
+          "got": [
+            "svc-orthodontics",
+            "svc-filling"
+          ]
+        },
+        {
+          "q": "الدكتورة حقت البزورة إيش الأيام اللي تكون موجودة؟",
+          "want": "doc-dr_reem",
+          "got": [
+            "no-medical-advice",
+            "children"
+          ]
+        },
+        {
+          "q": "بنتي عندها تسوس وأبغى أعرف علاج الأطفال كم يطلع تقريبا",
+          "want": "svc-kids",
+          "got": [
+            "svc-checkup",
+            "svc-root_canal"
+          ]
+        },
+        {
+          "q": "زوجي أجنبي وما يتكلم عربي، في أحد عندكم يفهم عليه؟",
+          "want": "languages",
+          "got": [
+            "hours",
+            "children"
+          ]
+        },
+        {
+          "q": "بنتي عمرها ١٦ وتبغى تبيض أسنانها، ينفع؟",
+          "want": "svc-whitening",
+          "got": [
+            "svc-kids",
+            "children"
+          ]
+        },
+        {
+          "q": "is there parkin close to the door? my knee is bad",
+          "want": "parking",
+          "got": [
+            "ramadan",
+            "hours"
+          ]
+        },
+        {
+          "q": "how much 2 fix a cavity",
+          "want": "svc-filling",
+          "got": [
+            "svc-kids",
+            "hours"
+          ]
+        },
+        {
+          "q": "can u tell me if my gum swelling is an infection or not",
+          "want": "no-medical-advice",
+          "got": [
+            "emergency"
+          ]
+        },
+        {
+          "q": "need a quick checkup b4 my trip, price?",
+          "want": "svc-checkup",
+          "got": [
+            "svc-orthodontics",
+            "svc-filling"
+          ]
+        },
+        {
+          "q": "kam se3r el tanzeef? asnani feha 7jar",
+          "want": "svc-cleaning",
+          "got": [
+            "svc-orthodontics",
+            "svc-filling"
+          ]
+        },
+        {
+          "q": "ebni 3omra 5 snin, kam cost 3laj el atfal 3ndkom?",
+          "want": "svc-kids",
+          "got": [
+            "svc-orthodontics",
+            "svc-filling"
+          ]
+        },
+        {
+          "q": "tameeni mn el sherka, y3tamdoonah 3ndkom?",
+          "want": "insurance",
+          "got": []
+        },
+        {
+          "q": "3laj el 3asab kam ykalif roughly?",
+          "want": "svc-root_canal",
+          "got": [
+            "svc-orthodontics",
+            "svc-filling"
+          ]
+        },
+        {
+          "q": "ابي اسوي تشييك عام كم سعرالكشف",
+          "want": "svc-checkup",
+          "got": [
+            "about",
+            "svc-orthodontics"
+          ]
+        },
+        {
+          "q": "ليش ماتعطوني تشخيص لحالتي هنا",
+          "want": "no-medical-advice",
+          "got": []
+        }
+      ]
+    },
+    "C_words_plus_char4": {
+      "recall_at_2": 0.767,
+      "by_style": {
+        "najdi": "11/14",
+        "hijazi": "8/12",
+        "msa": "6/6",
+        "en": "7/12",
+        "arabizi": "9/10",
+        "typo": "5/6"
+      },
+      "misses": [
+        {
+          "q": "ولدي عمره سنة ونص وطلعت له سنون، ينفع اجيبه عندكم؟",
+          "want": "children",
+          "got": [
+            "svc-whitening",
+            "doc-dr_reem"
+          ]
+        },
+        {
+          "q": "من زمان ما شيكت على اسناني، كم الكشف العادي عندكم؟",
+          "want": "svc-checkup",
+          "got": [
+            "emergency",
+            "svc-filling"
+          ]
+        },
+        {
+          "q": "ابي اي احد يكتب لي مضاد حيوي من هنا على طول",
+          "want": "no-medical-advice",
+          "got": [
+            "children",
+            "hours"
+          ]
+        },
+        {
+          "q": "إيش هي عيادتكم بالضبط؟ تسووا تجميل ولا بس علاج عادي؟",
+          "want": "about",
+          "got": [
+            "children",
+            "doc-dr_fahad"
+          ]
+        },
+        {
+          "q": "أبغى أشيل الجير من أسناني، كم بيكلفني؟",
+          "want": "svc-cleaning",
+          "got": [
+            "svc-kids",
+            "svc-root_canal"
+          ]
+        },
+        {
+          "q": "زوجي أجنبي وما يتكلم عربي، في أحد عندكم يفهم عليه؟",
+          "want": "languages",
+          "got": [
+            "children",
+            "doc-dr_fahad"
+          ]
+        },
+        {
+          "q": "بنتي عمرها ١٦ وتبغى تبيض أسنانها، ينفع؟",
+          "want": "svc-whitening",
+          "got": [
+            "svc-kids",
+            "doc-dr_sara"
+          ]
+        },
+        {
+          "q": "is there parkin close to the door? my knee is bad",
+          "want": "parking",
+          "got": [
+            "hours",
+            "cancellation"
+          ]
+        },
+        {
+          "q": "how much 2 fix a cavity",
+          "want": "svc-filling",
+          "got": [
+            "privacy",
+            "svc-kids"
+          ]
+        },
+        {
+          "q": "my kid is scared of dentists, whos the doc for kids n what days is she in",
+          "want": "doc-dr_reem",
+          "got": [
+            "no-medical-advice",
+            "privacy"
+          ]
+        },
+        {
+          "q": "can u tell me if my gum swelling is an infection or not",
+          "want": "no-medical-advice",
+          "got": [
+            "emergency",
+            "location"
+          ]
+        },
+        {
+          "q": "need a quick checkup b4 my trip, price?",
+          "want": "svc-checkup",
+          "got": [
+            "svc-orthodontics",
+            "svc-filling"
+          ]
+        },
+        {
+          "q": "3laj el 3asab kam ykalif roughly?",
+          "want": "svc-root_canal",
+          "got": [
+            "svc-orthodontics",
+            "svc-filling"
+          ]
+        },
+        {
+          "q": "ابي اسوي تشييك عام كم سعرالكشف",
+          "want": "svc-checkup",
+          "got": [
+            "about",
+            "svc-filling"
+          ]
+        }
+      ]
+    }
+  }
+}

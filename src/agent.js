@@ -1,6 +1,6 @@
 // One visitor turn: retrieve -> model -> tools -> model -> guardrails, all traced.
 
-import { SYSTEM_PROMPT, dynamicContext } from "./prompt.js";
+import { SYSTEM_PROMPT, dynamicContext, fullKnowledgeMessage } from "./prompt.js";
 import { TOOL_SCHEMAS, WRITE_TOOLS, runTool, confirmPending, cancelPending, MIN_CALLS } from "./tools.js";
 import { LIMITS, checkInput, redactInput, looksLikeInjection, claimCheck, safeFallback, detectLang } from "./guards.js";
 import { Trace, callCost } from "./trace.js";
@@ -33,10 +33,11 @@ function rememberTimes(sb, result) {
   if (result?.summary?.from?.time) add(result.summary.from.time);
 }
 
-function messagesFor(session, userMsg, ctx) {
+function messagesFor(session, userMsg, ctx, kbMessage = null) {
   const past = session.history.slice(-HISTORY_TURNS).flat();
   return [
     { role: "system", content: SYSTEM_PROMPT },
+    ...(kbMessage ? [{ role: "system", content: kbMessage }] : []),
     { role: "system", content: ctx },
     ...past,
     userMsg
@@ -79,10 +80,12 @@ export async function runTurn(session, text, deps) {
   }
   let reserved = true;
 
-  const ctx = dynamicContext({ nowMs, knowledge, injectionSuspected: injection, lang });
+  const kbMode = deps.kbMode || "rag";
+  const ctx = dynamicContext({ nowMs, knowledge, injectionSuspected: injection, lang, kbMode });
+  const kbMessage = kbMode === "full" ? fullKnowledgeMessage(deps.retriever.chunks) : null;
   const userMsg = { role: "user", content: clean };
   const turnMsgs = [userMsg];
-  let messages = messagesFor(session, userMsg, ctx);
+  let messages = messagesFor(session, userMsg, ctx, kbMessage);
   let reply = null, pending = null, handover = null, blocked = [], modelCalls = 0;
   const seenCalls = new Set();
   let duplicates = 0, toolErrors = 0, providerError = null;

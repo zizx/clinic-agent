@@ -228,7 +228,7 @@ function svg(inner) {
 }
 
 // Keep ISO dates, times, references and prices whole and left-to-right inside Arabic text.
-const RICH = /(\d{4}-\d{2}-\d{2}|EB-\d{3,6}|\d{1,2}:\d{2}(?:\s?[ap]m)?|\$\d[\d.,]*|\d+[–-]\d+)/gi;
+const RICH = /(\d{4}-\d{2}-\d{2}|[A-Z]{2}-\d{3,6}|\d{1,2}:\d{2}(?:\s?[ap]m)?|\$\d[\d.,]*|\d+[–-]\d+)/gi;
 function rich(text) {
   const out = [];
   let last = 0;
@@ -264,7 +264,8 @@ function confirmCard(it) {
     ];
   } else {
     facts = [h("dt", T.fRef), h("dd", h("span.ref", ltr(c.reference))), ...slotFacts(c.from, kind === "reschedule")];
-    if (kind === "reschedule" && c.to) facts.push(h("dt", T.fTo), h("dd.big", dateLabel(c.to.date), " · ", ltr(c.to.time, "num")));
+    if (kind === "reschedule" && c.to) facts.push(h("dt", T.fTo), h("dd.big", dateLabel(c.to.date), " · ", ltr(c.to.time, "num"),
+      cardDoctor(c.to) && cardDoctor(c.to) !== cardDoctor(c.from || {}) ? [h("br"), h("span.to-doc", cardDoctor(c.to))] : null));
   }
   const status = it.status || "open";
   const card = h(`article.confirm${status === "done" ? ".done" : status === "open" || status === "busy" ? "" : ".off"}`, { "aria-labelledby": "cf-" + it.id });
