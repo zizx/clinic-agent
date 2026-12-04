@@ -58,9 +58,10 @@ export function resolveDate(expr, nowMs = Date.now()) {
     return { ok: true, date };
   }
   if (/^(اليوم|today|tonight|الليله)$/.test(e)) return { ok: true, date: today };
-  if (/^(بكره|بكرا|غدا|غدًا|bukra|bokra|tomorrow)$/.test(e)) return { ok: true, date: addDays(today, 1) };
-  if (/^(بعد بكره|بعد بكرا|بعد غد|day after tomorrow)$/.test(e)) return { ok: true, date: addDays(today, 2) };
-  const nextWeek = /(الجاي|القادم|الياي|next)/.test(e);
+  if (/^(بكره|بكرا|باكر|باچر|باجر|غدا|غدًا|bukra|bokra|bacher|tomorrow)$/.test(e)) return { ok: true, date: addDays(today, 1) };
+  if (/^(بعد بكره|بعد بكرا|بعد غد|عقب باكر|عقب باچر|عقب باجر|بعد باكر|day after tomorrow)$/.test(e)) return { ok: true, date: addDays(today, 2) };
+  const nextWeek = /(الجاي|القادم|الياي|اللي جاي|next)/.test(e);
+  if (/^(this|هذا|هالـ?)\s/.test(e)) { /* "this Saturday" = the coming one */ }
   const tokens = new Set(e.split(/\s+/).map((t) => t.replace(/^(يوم|ب|وال)/, (p) => (p === "وال" ? "ال" : ""))));
   for (const wd of WEEKDAYS) {
     if (wd.words.some((w) => tokens.has(w))) {

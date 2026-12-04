@@ -55,6 +55,9 @@ test("dates resolve in Riyadh time: today, tomorrow, weekdays, next week, ISO; i
   assert.equal(resolveDate("الثلاثاء الجاي", NOW).date, "2026-12-15");
   assert.equal(resolveDate("2026-12-11", NOW).date, "2026-12-11");
   assert.equal(resolveDate("2026-02-30", NOW).ok, false);
+  assert.equal(resolveDate("عقب باچر", NOW).date, "2026-12-10");
+  assert.equal(resolveDate("باكر", NOW).date, "2026-12-09");
+  assert.equal(resolveDate("this Saturday", NOW).date, "2026-12-12");
   assert.equal(resolveDate("واحد وعشرين", NOW).ok, false);
 });
 
