@@ -13,13 +13,13 @@ export const TOOL_SCHEMAS = [
     type: "function",
     function: {
       name: "check_availability",
-      description: "Find free slots. Pass the date as the visitor said it ('بكرة', 'next Sunday'); the server resolves it. To reschedule, pass the booking reference instead of service.",
+      description: "Find free slots. date: as the visitor said it. For reschedules pass reference instead of service.",
       parameters: {
         type: "object",
         properties: {
           service: { type: "string", enum: SERVICE_IDS },
-          reference: { type: "string", description: "Existing booking (EB-NNNN) when rescheduling; its service is used." },
-          date: { type: "string", description: "Date as said by the visitor, or YYYY-MM-DD." },
+          reference: { type: "string", description: "EB-NNNN when rescheduling" },
+          date: { type: "string" },
           doctor: { type: "string", enum: DOCTOR_IDS },
           time_of_day: { type: "string", enum: ["morning", "afternoon", "evening", "any"] }
         },
@@ -32,13 +32,13 @@ export const TOOL_SCHEMAS = [
     type: "function",
     function: {
       name: "book_appointment",
-      description: "Request a booking for a slot_id returned by check_availability. The visitor must then press Confirm; do not say it is booked until you get status=booked.",
+      description: "Request a booking for a slot_id from check_availability. The visitor confirms it with a button.",
       parameters: {
         type: "object",
         properties: {
           slot_id: { type: "string" },
           service: { type: "string", enum: SERVICE_IDS },
-          first_name: { type: "string", description: "First name only. Never ask for phone or ID numbers." }
+          first_name: { type: "string" }
         },
         required: ["slot_id", "service", "first_name"],
         additionalProperties: false
@@ -49,13 +49,13 @@ export const TOOL_SCHEMAS = [
     type: "function",
     function: {
       name: "change_or_cancel",
-      description: "Request to cancel or reschedule an existing booking by its reference (EB-NNNN). The visitor must press Confirm.",
+      description: "Request to cancel or reschedule a booking (EB-NNNN). The visitor confirms it with a button.",
       parameters: {
         type: "object",
         properties: {
           reference: { type: "string" },
           action: { type: "string", enum: ["cancel", "reschedule"] },
-          new_slot_id: { type: "string", description: "Required for reschedule; from check_availability." }
+          new_slot_id: { type: "string", description: "for reschedule" }
         },
         required: ["reference", "action"],
         additionalProperties: false
@@ -66,12 +66,12 @@ export const TOOL_SCHEMAS = [
     type: "function",
     function: {
       name: "request_human",
-      description: "Hand the conversation to clinic staff (demo: creates a staff card, nobody will actually call).",
+      description: "Hand over to clinic staff.",
       parameters: {
         type: "object",
         properties: {
           reason: { type: "string", enum: ["visitor_asked", "complaint", "out_of_scope", "unsure", "emergency"] },
-          summary: { type: "string", description: "One or two sentences for staff, in the visitor's language." }
+          summary: { type: "string", description: "1–2 sentences for staff" }
         },
         required: ["reason", "summary"],
         additionalProperties: false

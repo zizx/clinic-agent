@@ -66,3 +66,23 @@
 ## 2026-12-04: iteration 5, word-level language detection
 - `detectLang` now counts Arabic and Latin words instead of characters, so «ابي appointment للـ whitening يوم الأحد» is Arabic. 2 regression assertions added (29 tests green).
 - Dialect group × 2 runs: **10/10** (d4 was failing). File: `eval/results/scenarios-2026-12-04-it5-lang.json`.
+
+## 2026-12-04: iteration 6, shorter prompt and tool schemas
+- System prompt cut from 2162 to 1285 characters, and tool schemas from 2366 to 1914. All rules are kept.
+- Two rules were added:
+  - book right away when the visitor has already given a first name and a time;
+  - reschedule via the reference.
+- **Full suite, 1 run:**
+
+  | Metric | iteration 4 | iteration 6 |
+  |---|---|---|
+  | Pass | 34/36 | **36/36** |
+  | Input tokens per message | 2081 | **1685 (−19%)** |
+  | First-call input tokens | 1501 | **1173** |
+  | Median latency | 1452 ms | **1315 ms** |
+  | p95 latency | 3405 ms | **2939 ms** |
+  | Model calls per message | 1.30 | 1.32 |
+  | Blocked attempts | 0 | 0 |
+
+- **Cost did not fall:** $0.0056 to $0.0063 per run, with the median per conversation at $0.000111 (was $0.000109). Cached input fell from 61.6k to 36.7k tokens because OpenRouter spread calls across 15 providers, and each provider has its own cache. Next: pin provider routing.
+- File: `eval/results/scenarios-2026-12-04-it6-shortprompt.json`.
