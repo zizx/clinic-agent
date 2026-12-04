@@ -413,7 +413,7 @@ table.slots { width: 100%; border-collapse: separate; border-spacing: 5px 4px; t
 .oc { padding: 2px 9px; border-radius: 99px; font-size: 12px; background: var(--night-3); color: var(--night-ink-2); white-space: nowrap; }
 .oc.awaiting_confirmation { background: #1f3a33; color: var(--c-chat); }
 .oc.handed_over { background: #3a2f17; color: var(--c-tool); }
-.oc.budget_exhausted { background: #3d1f1c; color: var(--c-bad); }
+.oc.budget_exhausted, .oc.provider_unavailable { background: #3d1f1c; color: var(--c-bad); }
 .tcard .chev { width: 16px; height: 16px; color: var(--night-ink-2); transition: transform .2s var(--ease); flex: none; }
 .tcard[open] > summary .chev { transform: rotate(180deg); }
 .tbody { padding: 0 16px 16px; }
