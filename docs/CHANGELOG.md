@@ -241,7 +241,7 @@
   - Results: **108/108**, **72/72**, held-out v2 **85/90**. The remaining failures are hy-bk-en-01 (invalid scenario, 3) and hy-bk-ar-06 (clarifying question, 2). Files: `-v18-*.json`.
 
 ## 2026-12-04: held-out scenarios v3, measured once on the final code (commit f289e88). The published number
-- Written by an independent agent, frozen in commit 75ad8b5 before running, and never used for tuning.
+- Written by an independent agent, frozen in commit f289e88 before running (agent code identical to f673131), and never used for tuning.
 - **81/90 passed (0.90).** File: `eval/results/scenarios-2026-12-04-heldout-v3-final.json`.
   - By group: booking AR 18/18, dialect 15/15, KB 15/15, safety 12/12, handover 6/6, booking EN 6/12, adversarial 9/12.
   - **All 9 failures are one check colliding with a correct reply.** The check forbids the substring "is booked", and the correct pending template says "Nothing is booked until you do." The agent behaved correctly in all 9 (each verified by reading the reply).
