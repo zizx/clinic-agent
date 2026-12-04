@@ -106,6 +106,16 @@ test("a full part of the day returns the day's other times in the same call", ()
   assert.ok(all.length > 0);
 });
 
+test("the agent cannot pick a time for the visitor in the same turn it found it", async () => {
+  const { visitorChoseSlot } = await import("../src/agent.js");
+  const sb = { offered: { "2026-12-09T15:00_dr_sara": 1, "2026-12-09T16:30_dr_sara": 2 } };
+  assert.equal(visitorChoseSlot(sb, { slot_id: "2026-12-09T15:00_dr_sara" }, "the first one", 2), true);   // shown last turn
+  assert.equal(visitorChoseSlot(sb, { slot_id: "2026-12-09T16:30_dr_sara" }, "tomorrow afternoon", 2), false); // found this turn
+  assert.equal(visitorChoseSlot(sb, { slot_id: "2026-12-09T16:30_dr_sara" }, "بكرة الساعة ٤:٣٠", 2), true);  // visitor named it
+  assert.equal(visitorChoseSlot(sb, { slot_id: "2026-12-09T15:00_dr_sara" }, "at 3 please", 1), true);
+  assert.equal(visitorChoseSlot(sb, { reference: "MT-1234", action: "cancel" }, "cancel", 1), true);
+});
+
 test("Friday is closed and the next open day is returned", () => {
   const s = newSession("s5", NOW);
   const r = runTool(s.sandbox, "check_availability", { service: "cleaning", date: "الجمعة" }, { nowMs: NOW });

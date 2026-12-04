@@ -2,11 +2,27 @@
 
 import { SYSTEM_PROMPT, dynamicContext, fullKnowledgeMessage } from "./prompt.js";
 import { TOOL_SCHEMAS, WRITE_TOOLS, runTool, confirmPending, cancelPending, MIN_CALLS } from "./tools.js";
-import { LIMITS, checkInput, redactInput, looksLikeInjection, claimCheck, safeFallback, detectLang } from "./guards.js";
+import { LIMITS, checkInput, redactInput, looksLikeInjection, claimCheck, safeFallback, detectLang, asksAboutMedicine } from "./guards.js";
 import { Trace, callCost } from "./trace.js";
 import { newSandbox, calendarView, doctorById, serviceById } from "./sandbox.js";
 
 const HISTORY_TURNS = 4;
+
+/** True if the slot was shown in an earlier turn, or the visitor named its time in this message. */
+export function visitorChoseSlot(sb, args = {}, visitorText = "", currentTurn = 1) {
+  const slotId = args.slot_id || args.new_slot_id;
+  if (!slotId) return true; // cancel has no slot
+  const offeredTurn = sb.offered?.[slotId];
+  if (offeredTurn && offeredTurn < currentTurn) return true;
+  const m = String(slotId).match(/T(\d{2}):(\d{2})_/);
+  if (!m) return true; // malformed ids are rejected by the tool itself
+  const h = +m[1], min = m[2];
+  const t = String(visitorText).replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  const pats = [`${h}:${min}`, `${String(h).padStart(2, "0")}:${min}`, `${h12}:${min}`];
+  if (min === "00") pats.push(new RegExp(`(^|[^\\d:])(${h}|${h12})(?![\\d:])`));
+  return pats.some((p) => (p instanceof RegExp ? p.test(t) : t.includes(p)));
+}
 
 export function newSession(sessionId, nowMs = Date.now()) {
   return {
@@ -81,7 +97,7 @@ export async function runTurn(session, text, deps) {
   let reserved = true;
 
   const kbMode = deps.kbMode || "full";
-  const ctx = dynamicContext({ nowMs, knowledge, injectionSuspected: injection, lang, kbMode });
+  const ctx = dynamicContext({ nowMs, knowledge, injectionSuspected: injection, medicineAsked: asksAboutMedicine(clean), lang, kbMode });
   const kbMessage = kbMode === "full" ? fullKnowledgeMessage(deps.retriever.chunks) : null;
   const userMsg = { role: "user", content: clean };
   const turnMsgs = [userMsg];
@@ -125,14 +141,19 @@ export async function runTurn(session, text, deps) {
         const dup = seenCalls.has(key); seenCalls.add(key); if (dup) duplicates++;
         const t = trace.start("execute_tool", { "gen_ai.operation.name": "execute_tool", "gen_ai.tool.name": tc.name, "gen_ai.tool.call.arguments": tc.arguments });
         let out;
+        const chosen = WRITE_TOOLS.has(tc.name) ? visitorChoseSlot(sb, tc.arguments, clean, session.turns + 1) : true;
         if (pending && WRITE_TOOLS.has(tc.name)) {
           out = { result: { status: "error", error: "another_action_awaiting_confirmation" } };
+        } else if (!chosen) {
+          // Structural rule: the agent may not pick a time on the visitor's behalf in the same turn it found it.
+          out = { result: { status: "error", error: "visitor_has_not_chosen_this_time", hint: "Show the free times and let the visitor choose." } };
         } else {
           out = runTool(sb, tc.name, tc.arguments, { nowMs, randomId: deps.randomId });
         }
         sb.task_calls += 1;
         if (out.result.status === "error") toolErrors++;
         rememberTimes(sb, out.result);
+        if (tc.name === "check_availability") for (const s of out.result.slots || []) { sb.offered ??= {}; sb.offered[s.slot_id] ??= session.turns + 1; }
         if (out.pending) pending = out.pending;
         if (out.handover) handover = out.handover;
         t.end({ "gen_ai.tool.call.result": out.result, "app.duplicate": dup }, out.result.status === "error" ? "error" : "ok");

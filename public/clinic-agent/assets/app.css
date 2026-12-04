@@ -721,3 +721,14 @@ a.seg-btn { text-decoration: none; display: inline-flex; align-items: center; }
 .example-tag .tag { display: inline-block; padding: 1px 9px; border-radius: 99px; background: #241d10; border: 1px solid #6b5426; color: #e9c983; font-weight: 600; font-size: 11.5px; }
 :lang(en) .example-tag .tag { text-transform: uppercase; letter-spacing: .06em; }
 .example-card { border-style: dashed; }
+
+/* Phones: waterfall rows stack (label + meta full width, bar below); retrieval table drops the coverage bar, keeps the % */
+@media (max-width: 480px) {
+  .wf-row { grid-template-columns: 1fr; gap: 5px; padding-block: 7px; }
+  .wf-track { height: 8px; }
+  .wf-scale { padding-inline-start: 0; }
+  .cov .bar { display: none; }
+  .cov { min-width: 0; }
+  .cands .id { font-size: 11.5px; }
+  .cands th { font-size: 10.5px; }
+}

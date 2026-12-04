@@ -824,8 +824,8 @@ function spanDetail(s) {
     kv(T.result, h(stCls, T.toolStatus[st] ? [T.toolStatus[st], " ", ltr(st, "mono st-code")] : ltr(st, "mono")));
     if (res.rescheduling) kv(T.rescheduling, ltr(res.rescheduling, "mono"));
     if (a["app.duplicate"]) kv(T.duplicate, "✓");
-    rows.push(h("dt", { style: { gridColumn: "1 / -1" } }, T.args), h("dd", { style: { gridColumn: "1 / -1" } }, h("pre.code", JSON.stringify(a["gen_ai.tool.call.arguments"], null, 2))));
-    rows.push(h("dt", { style: { gridColumn: "1 / -1" } }, T.result), h("dd", { style: { gridColumn: "1 / -1" } }, h("pre.code", JSON.stringify(res, null, 2))));
+    rows.push(h("dt", { style: { gridColumn: "1 / -1" } }, T.args), h("dd", { style: { gridColumn: "1 / -1" } }, h("pre.code", jsonView(a["gen_ai.tool.call.arguments"]))));
+    rows.push(h("dt", { style: { gridColumn: "1 / -1" } }, T.result), h("dd", { style: { gridColumn: "1 / -1" } }, h("pre.code", jsonView(res))));
   } else if (s.name === "guardrail.input") {
     kv("redactions", ltr(String(a["app.redactions"] ?? 0), "mono"));
     kv("injection_suspected", ltr(String(!!a["app.injection_suspected"]), "mono"));
@@ -841,6 +841,19 @@ function spanDetail(s) {
     for (const [k, v] of Object.entries(a)) if (!/candidates/.test(k)) kv(k.replace(/^app\.|^gen_ai\./, ""), ltr(typeof v === "object" ? JSON.stringify(v) : String(v), "mono"));
   }
   return [h("div", { style: { marginBlockEnd: "6px" } }, ltr(s.name, "mono"), " ", h(s.status === "ok" ? "span.status-ok" : "span.status-bad", ltr(s.status, "mono"))), h("dl.kv", rows)];
+}
+
+// Pretty JSON with Arabic string values isolated RTL, so "د. ريم (اسم خيالي)" doesn't render mirrored in an LTR block.
+function jsonView(v) {
+  const s = JSON.stringify(v, null, 2) ?? "";
+  const out = [];
+  let last = 0;
+  for (const m of s.matchAll(/"(?:[^"\\]|\\.)*[\u0600-\u06FF](?:[^"\\]|\\.)*"/g)) {
+    out.push(s.slice(last, m.index), h("bdi", { dir: "rtl" }, m[0]));
+    last = m.index + m[0].length;
+  }
+  out.push(s.slice(last));
+  return out;
 }
 
 function retrievalBlock(r) {

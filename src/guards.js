@@ -90,6 +90,9 @@ export function safeFallback(lang) {
     : "المعذرة، ما عندي جواب أكيد على هذا. تبي أشيّك لك على المواعيد المتاحة، أو أحوّلك لأحد الموظفين؟";
 }
 
+const MEDICINE = /(painkiller|pain killer|ibuprofen|paracetamol|panadol|antibiotic|amoxicillin|advil|\bmg\b|dose|dosage|medicine|medication|مسكن|بنادول|مضاد حيوي|مضادات|حبوب|دواء|دوا|جرعه|جرعة|ملغ|بروفين|اموكس|أموكس)/i;
+export function asksAboutMedicine(text) { return MEDICINE.test(String(text || "")); }
+
 export function detectLang(text) {
   const t = String(text || "");
   // Word-level: a mostly-Arabic sentence with a few English words ("ابي appointment للـ whitening") is Arabic.
