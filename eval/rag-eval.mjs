@@ -10,8 +10,8 @@ import { Retriever } from "../src/rag.js";
 import { KB, chunkText } from "../src/kb.js";
 import { tokenize, charNgrams } from "../src/normalize.js";
 
-const SET = process.argv.includes("--heldout-v2") ? "heldout-v2" : process.argv.includes("--heldout") ? "heldout" : "dev";
-const FILES = { dev: "./rag-pairs.json", heldout: "./rag-heldout.json", "heldout-v2": "./rag-heldout-v2.json" };
+const SET = process.argv.includes("--heldout-v3") ? "heldout-v3" : process.argv.includes("--heldout-v2") ? "heldout-v2" : process.argv.includes("--heldout") ? "heldout" : "dev";
+const FILES = { dev: "./rag-pairs.json", heldout: "./rag-heldout.json", "heldout-v2": "./rag-heldout-v2.json", "heldout-v3": "./rag-heldout-v3.json" };
 const pairs = JSON.parse(await readFile(new URL(FILES[SET], import.meta.url)));
 
 function bm25Rank(docsTerms, qTerms) {
