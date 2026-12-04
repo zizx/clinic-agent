@@ -1,0 +1,6 @@
+{
+  "scenarios-2026-12-04-heldout-v3-final.json": {
+    "en": "All 9 failures tripped the same automated check: a rule that the reply must not say \"is booked\" also matched the correct reply \"Nothing is booked until you do\", sent while the booking was still waiting for Confirm. The score is kept as measured, not re-graded.",
+    "ar": "الإخفاقات التسعة كلها من فحص آلي واحد: قاعدة تمنع عبارة \"is booked\" طابقت أيضًا الرد الصحيح \"Nothing is booked until you do\" الذي يُرسل والحجز ما زال ينتظر زر التأكيد. أبقينا النتيجة كما قيست دون إعادة تصحيح."
+  }
+}

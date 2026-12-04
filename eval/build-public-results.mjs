@@ -17,5 +17,11 @@ const out = {
   latency_ms_median: h.latency_ms_per_message.median,
   method_url: "https://projects.bot-matic.com/clinic-agent/"
 };
+// Optional human-written explanation of failures, keyed by results file, so the note travels with the numbers.
+try {
+  const notes = JSON.parse(await readFile(new URL("./results-notes.json", import.meta.url), "utf8"));
+  const key = heldoutFile.split("/").pop();
+  if (notes[key]) out.failure_note = notes[key];
+} catch {}
 await writeFile(new URL("./public-results.json", import.meta.url), JSON.stringify(out, null, 2));
 console.log(JSON.stringify(out, null, 2));
