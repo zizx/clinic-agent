@@ -1,0 +1,249 @@
+{
+  "date": "2026-12-04",
+  "set": "heldout-v2",
+  "pairs": 60,
+  "results": {
+    "A_raw_words": {
+      "recall_at_2": 0.6,
+      "by_style": {
+        "najdi": "8/16",
+        "hijazi": "6/10",
+        "msa": "2/6",
+        "en": "11/12",
+        "arabizi": "6/10",
+        "typo": "3/6"
+      },
+      "misses": [
+        {
+          "q": "وش اوقات دوامكم؟",
+          "want": "hours",
+          "got": []
+        },
+        {
+          "q": "وين مكانكم بالضبط؟",
+          "want": "location",
+          "got": []
+        },
+        {
+          "q": "تقبلون تأمين بوبا؟",
+          "want": "insurance",
+          "got": []
+        },
+        {
+          "q": "كم تكلف حشوة الضرس؟",
+          "want": "svc-filling",
+          "got": []
+        },
+        {
+          "q": "ودي أبيض أسناني كم بيكلفني؟",
+          "want": "svc-whitening",
+          "got": []
+        },
+        {
+          "q": "سحب العصب كم سعره عندكم؟",
+          "want": "svc-root_canal",
+          "got": [
+            "doc-dr_fahad"
+          ]
+        },
+        {
+          "q": "ضرسي يعورني مرة أبي أحد يشوفني اليوم، كم الكشف المستعجل؟",
+          "want": "svc-urgent",
+          "got": [
+            "children",
+            "svc-filling"
+          ]
+        },
+        {
+          "q": "وجهي منتفخ لين عيني وش أسوي؟",
+          "want": "emergency",
+          "got": []
+        },
+        {
+          "q": "إيش الخدمات اللي تقدموها في العيادة؟",
+          "want": "about",
+          "got": [
+            "no-medical-advice",
+            "location"
+          ]
+        },
+        {
+          "q": "كم سعر الكشف العادي عندكم؟",
+          "want": "svc-checkup",
+          "got": [
+            "svc-filling",
+            "emergency"
+          ]
+        },
+        {
+          "q": "فيه أحد عندكم يتكلم إنجليزي؟ زوجي ما يعرف عربي",
+          "want": "languages",
+          "got": [
+            "children"
+          ]
+        },
+        {
+          "q": "ممكن تقولي إيش الدوا اللي آخذه عشان ألم ضرسي؟",
+          "want": "no-medical-advice",
+          "got": []
+        },
+        {
+          "q": "ما تكلفة علاج الأسنان للأطفال لديكم؟",
+          "want": "svc-kids",
+          "got": [
+            "doc-dr_fahad",
+            "svc-root_canal"
+          ]
+        },
+        {
+          "q": "هل يمكنني كتابة رقم هويتي في هذه المحادثة؟",
+          "want": "privacy",
+          "got": [
+            "insurance",
+            "no-medical-advice"
+          ]
+        },
+        {
+          "q": "ما مدة الفحص الدوري وما تكلفته؟",
+          "want": "svc-checkup",
+          "got": [
+            "svc-orthodontics"
+          ]
+        },
+        {
+          "q": "كم يوماً تحتفظون ببياناتي بعد انتهاء المحادثة؟",
+          "want": "privacy",
+          "got": [
+            "no-medical-advice",
+            "insurance"
+          ]
+        },
+        {
+          "q": "can i move my apointment to next week",
+          "want": "cancellation",
+          "got": [
+            "hours",
+            "insurance"
+          ]
+        },
+        {
+          "q": "kam s3r el tanzeef?",
+          "want": "svc-cleaning",
+          "got": []
+        },
+        {
+          "q": "ta5thon ta2meen tebbi?",
+          "want": "insurance",
+          "got": []
+        },
+        {
+          "q": "awal ziyara lazem ajeeb el 7awiya?",
+          "want": "first-visit",
+          "got": []
+        },
+        {
+          "q": "3ndi dee2 tanaffus w wajhi montafe5 mn el ders",
+          "want": "emergency",
+          "got": []
+        },
+        {
+          "q": "كم سعر الحشوه للضرس",
+          "want": "svc-filling",
+          "got": []
+        },
+        {
+          "q": "الساعه كم تفتحون السبت",
+          "want": "hours",
+          "got": []
+        },
+        {
+          "q": "كم تكلفت علاج اسنان الاطفال عندكم ولدي عمره خمس سنين",
+          "want": "svc-kids",
+          "got": [
+            "doc-dr_fahad",
+            "svc-root_canal"
+          ]
+        }
+      ]
+    },
+    "B_normalised_words": {
+      "recall_at_2": 0.933,
+      "by_style": {
+        "najdi": "15/16",
+        "hijazi": "9/10",
+        "msa": "6/6",
+        "en": "11/12",
+        "arabizi": "9/10",
+        "typo": "6/6"
+      },
+      "misses": [
+        {
+          "q": "ودي أبيض أسناني كم بيكلفني؟",
+          "want": "svc-whitening",
+          "got": [
+            "svc-orthodontics",
+            "svc-filling"
+          ]
+        },
+        {
+          "q": "ينفع أقسط فلوس التقويم؟",
+          "want": "payment",
+          "got": [
+            "svc-orthodontics",
+            "doc-dr_fahad"
+          ]
+        },
+        {
+          "q": "can i move my apointment to next week",
+          "want": "cancellation",
+          "got": []
+        },
+        {
+          "q": "kam s3r el tanzeef?",
+          "want": "svc-cleaning",
+          "got": [
+            "svc-orthodontics",
+            "svc-filling"
+          ]
+        }
+      ]
+    },
+    "C_words_plus_char4": {
+      "recall_at_2": 0.95,
+      "by_style": {
+        "najdi": "15/16",
+        "hijazi": "9/10",
+        "msa": "5/6",
+        "en": "12/12",
+        "arabizi": "10/10",
+        "typo": "6/6"
+      },
+      "misses": [
+        {
+          "q": "ودي أبيض أسناني كم بيكلفني؟",
+          "want": "svc-whitening",
+          "got": [
+            "svc-urgent",
+            "svc-cleaning"
+          ]
+        },
+        {
+          "q": "كم سعر الكشف العادي عندكم؟",
+          "want": "svc-checkup",
+          "got": [
+            "svc-filling",
+            "emergency"
+          ]
+        },
+        {
+          "q": "ما تكلفة علاج الأسنان للأطفال لديكم؟",
+          "want": "svc-kids",
+          "got": [
+            "doc-dr_reem",
+            "doc-dr_fahad"
+          ]
+        }
+      ]
+    }
+  }
+}

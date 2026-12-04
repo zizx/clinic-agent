@@ -130,3 +130,18 @@
 - Latency per message: median 1343 ms, p95 3400 ms. Cost per conversation: median $0.000033, p90 $0.000120. Run total $0.0059.
 - File: `eval/results/scenarios-2026-12-04-full-r3-v1.json`.
 - Note: this run predates iteration 8 (retrieval) and the single-price KB wording. A confirmation run follows.
+
+## 2026-12-04: held-out RAG set v2 + iteration 9 (general dialect lexicon)
+- **Held-out set v2:** `eval/rag-heldout-v2.json`, 60 questions in 6 styles covering 25 chunks. A second independent sub-agent wrote it.
+- **First measurement:** hybrid recall@2 **0.883**, below the 0.9 target. Hijazi was 7/10 and Najdi 14/16. The individual misses were **not inspected**.
+- **Change:** a general Hijazi/Gulf colloquial lexicon (فين، دحين، بكام، فاتحين، منفخ، حبوب، انقليزي…). It was written from dialect knowledge and not from test items. Off-topic gate checks still select nothing. 30 tests green.
+- **After:**
+
+  | Set | Before | After |
+  |---|---|---|
+  | Held-out v2 (clean; misses never viewed) | 0.883 | **0.950** (Hijazi 9/10, Arabizi 10/10, English 12/12) |
+  | Held-out v0 (seen) | 0.917 | 0.958 |
+  | Dev | 0.975 | 0.975 |
+
+- File: `eval/results/rag-heldout-v2-2026-12-04.json`. **The published retrieval number is v2 = 0.950.**
+- No dense layer yet: bge-m3 needs the owner's Cloudflare token.

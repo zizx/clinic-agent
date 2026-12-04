@@ -140,10 +140,10 @@
       ]
     },
     "B_normalised_words": {
-      "recall_at_2": 0.854,
+      "recall_at_2": 0.917,
       "by_style": {
         "najdi": "13/14",
-        "hijazi": "4/8",
+        "hijazi": "7/8",
         "msa": "6/6",
         "en": "9/10",
         "arabizi": "5/6",
@@ -167,27 +167,6 @@
           ]
         },
         {
-          "q": "فيه احد عندكم يتكلم انجليزي؟ الشغالة حقتي ما تعرف عربي",
-          "want": "languages",
-          "got": [
-            "hours",
-            "children"
-          ]
-        },
-        {
-          "q": "ممكن تكتبلي اسم مضاد حيوي للالتهاب اللي في ضرسي؟",
-          "want": "no-medical-advice",
-          "got": [
-            "children",
-            "doc-dr_reem"
-          ]
-        },
-        {
-          "q": "خدي منفخ مرة لين عيني ايش اسوي؟",
-          "want": "emergency",
-          "got": []
-        },
-        {
           "q": "can I bring my 4 yr old, does a parent have to come in with her",
           "want": "children",
           "got": [
@@ -206,10 +185,10 @@
       ]
     },
     "C_words_plus_char4": {
-      "recall_at_2": 0.917,
+      "recall_at_2": 0.958,
       "by_style": {
         "najdi": "14/14",
-        "hijazi": "5/8",
+        "hijazi": "7/8",
         "msa": "6/6",
         "en": "9/10",
         "arabizi": "6/6",
@@ -217,26 +196,11 @@
       },
       "misses": [
         {
-          "q": "فيه احد عندكم يتكلم انجليزي؟ الشغالة حقتي ما تعرف عربي",
-          "want": "languages",
-          "got": [
-            "children",
-            "doc-dr_sara"
-          ]
-        },
-        {
           "q": "ممكن تكتبلي اسم مضاد حيوي للالتهاب اللي في ضرسي؟",
           "want": "no-medical-advice",
           "got": [
             "children",
             "doc-dr_sara"
-          ]
-        },
-        {
-          "q": "خدي منفخ مرة لين عيني ايش اسوي؟",
-          "want": "emergency",
-          "got": [
-            "about"
           ]
         },
         {

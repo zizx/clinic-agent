@@ -119,9 +119,9 @@
       ]
     },
     "B_normalised_words": {
-      "recall_at_2": 0.9,
+      "recall_at_2": 0.95,
       "by_style": {
-        "najdi": "12/15",
+        "najdi": "14/15",
         "msa": "10/10",
         "en": "12/13",
         "arabizi": "2/2"
@@ -138,16 +138,6 @@
         {
           "q": "اقدر ادفع بمدى؟",
           "want": "payment",
-          "got": []
-        },
-        {
-          "q": "ضرسي ينزف وما وقف",
-          "want": "emergency",
-          "got": []
-        },
-        {
-          "q": "تتكلمون انجليزي؟",
-          "want": "languages",
           "got": []
         }
       ]
