@@ -82,7 +82,7 @@ export class Retriever {
   /**
    * @returns {Promise<{query_raw, query_normalized, query_terms, candidates, selected, gate}>}
    */
-  async search(query, { k = 3, maxSelected = 2, rrfK = 60, minFused = 0.028, minWordScore = 1.0, minCoverage = 0.3 } = {}) {
+  async search(query, { k = 3, maxSelected = 2, rrfK = 60, minFused = 0.028, minWordScore = 1.0, minCoverage = 0.3, strongWordScore = 3.5 } = {}) {
     const terms = tokenize(query);
     const wordScores = this.wordIndex.scores(terms);
     const charScores = this.charIndex.scores(charNgrams(query, 4));
@@ -113,7 +113,7 @@ export class Retriever {
     const selected = [];
     for (const c of candidates) {
       if (selected.length >= maxSelected) break;
-      const strongLexical = c.bm25_word >= minWordScore && c.coverage >= minCoverage;
+      const strongLexical = c.bm25_word >= minWordScore && (c.coverage >= minCoverage || c.bm25_word >= strongWordScore);
       const strongDense = c.dense !== null && c.dense >= 0.55;
       if (c.fused >= minFused && (strongLexical || strongDense)) selected.push(c.id);
     }

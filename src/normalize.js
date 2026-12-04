@@ -18,7 +18,8 @@ export const SYNONYMS = {
   "تامين": "تامين", "تأمين": "تامين",
   "عيالي": "اطفال", "عيال": "اطفال", "بزران": "اطفال", "ولدي": "اطفال", "بنتي": "اطفال", "طفل": "اطفال",
   "تبييض": "تبييض", "تنظيف": "تنظيف", "حشوه": "حشو", "حشوات": "حشو", "عصب": "عصب", "تقويم": "تقويم",
-  "الغي": "الغاء", "اكنسل": "الغاء", "كنسل": "الغاء", "اغير": "تغيير", "اأجل": "تغيير", "اأخر": "تغيير",
+  "الغي": "الغاء", "الغيت": "الغاء", "الغيه": "الغاء", "الغيته": "الغاء", "اكنسل": "الغاء", "كنسل": "الغاء", "كنسلت": "الغاء", "رسوم": "رسوم", "غرامه": "رسوم",
+  "يغطي": "تامين", "تقبلون": "نقبل", "تاخذون": "نقبل", "تقبلوا": "نقبل", "تغطيه": "تامين", "يغطيه": "تامين", "اغير": "تغيير", "اأجل": "تغيير", "اأخر": "تغيير",
   "price": "cost", "prices": "cost", "fee": "cost", "fees": "cost", "much": "cost",
   "open": "hours", "opening": "hours", "close": "hours", "closing": "hours", "timings": "hours",
   "where": "location", "address": "location", "directions": "location",
@@ -30,8 +31,10 @@ export const SYNONYMS = {
 const STOPWORDS = new Set([
   "في", "من", "علي", "الي", "عن", "مع", "هل", "او", "و", "يا", "ان", "انا", "انت", "هذا", "هذي", "ذا",
   "اللي", "الي", "عندكم", "عندك", "لو", "ما", "لا", "شو", "وش", "ايش", "طيب", "الله", "يعطيك", "العافيه",
+  "وهل", "اذا", "فيه", "فيها", "بس", "عشان", "ممكن", "تقدرون", "تقدر", "ابغي", "لي", "علي", "كيف", "وين",
   "the", "a", "an", "is", "are", "do", "does", "you", "your", "i", "me", "my", "to", "of", "for", "in",
-  "on", "and", "or", "can", "what", "how", "please", "hi", "hello", "it", "at", "have", "any"
+  "on", "and", "or", "can", "what", "how", "please", "hi", "hello", "it", "at", "have", "any",
+  "no", "not", "now", "with", "as", "this", "that", "be", "so", "if", "all", "would", "like", "want", "need", "get", "there", "is", "am", "was", "will"
 ]);
 
 export function normalizeArabic(text = "") {
@@ -47,6 +50,8 @@ export function normalizeArabic(text = "") {
 // Strip the Arabic definite article and a few common attached prefixes (light stemming).
 function lightStem(word) {
   let w = word;
+  if (w.length >= 5 && w.startsWith("و") && !SYNONYMS[w]) w = w.slice(1); // conjunction و
+
   for (const p of ["وال", "بال", "كال", "فال", "لل", "ال"]) {
     if (w.startsWith(p) && w.length - p.length >= 2) { w = w.slice(p.length); break; }
   }

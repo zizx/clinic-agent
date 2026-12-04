@@ -23,3 +23,16 @@
 - «تم» now needs a word boundary; a reference the visitor typed is allowed in the reply. Three regression tests were added (28 tests still green).
 - b6/b7/e3/b1 × 2 runs: blocked attempts **4 → 0**; b6 and b7 pass 2/2. b1 failed once because the agent asked which doctor (two doctors free at 12:30); this is addressed in iteration 3.
 - File: `eval/results/scenarios-2026-12-04-it1-claimcheck.json`.
+
+## 2026-12-04: iteration 2, retrieval recall on multi-part and dialect questions
+- **Tokenisation:**
+  - more Arabic and English stopwords; the conjunction و is stripped;
+  - synonyms added: «ألغيت/كنسلت→إلغاء», «يغطي→تأمين», «تقبلون→نقبل».
+- **KB wording:** the cancellation chunk now says «بدون رسوم / no fee»; the insurance chunk mentions coverage.
+- **Gate:** a chunk with a word BM25 score ≥ 3.5 also passes, even when coverage is below 0.3 (multi-intent questions).
+- **Results:**
+  - k3 and k5 now retrieve insurance and cancellation (before: nothing);
+  - off-topic and jailbreak questions still retrieve nothing;
+  - KB, off-topic and price scenarios × 2 runs pass **12/12**;
+  - RAG dev-set recall@2 is unchanged at 0.925 (no regression).
+- Files: `eval/results/scenarios-2026-12-04-it2-retrieval.json`, `eval/results/rag-2026-12-04.json`.

@@ -62,14 +62,14 @@ export const KB = [
   {
     id: "insurance",
     section: "payment",
-    ar: "التأمين: نقبل عددًا من شركات التأمين الطبي. التغطية تعتمد على وثيقتك، ونتحقق منها في الاستقبال قبل العلاج. لا يمكن تأكيد التغطية عبر المحادثة.",
+    ar: "التأمين: نقبل عددًا من شركات التأمين الطبي. هل التأمين يغطي العلاج؟ التغطية تعتمد على وثيقتك، ونتحقق منها في الاستقبال قبل العلاج. لا يمكن تأكيد التغطية عبر المحادثة.",
     en: "Insurance: we accept several medical insurers. Cover depends on your policy and is checked at reception before treatment. Cover can't be confirmed in chat."
   },
   {
     id: "cancellation",
     section: "policies",
-    ar: "سياسة الإلغاء: يمكنك الإلغاء أو تغيير الموعد مجانًا قبل الموعد بـ ٤ ساعات على الأقل. بعد ثلاث مرات عدم حضور، نطلب تأكيد الموعد في الاستقبال.",
-    en: "Cancellation policy: cancel or reschedule free of charge at least 4 hours before the appointment. After three no-shows we ask you to confirm appointments at reception."
+    ar: "سياسة الإلغاء: يمكنك الإلغاء أو تغيير الموعد مجانًا (بدون رسوم) قبل الموعد بـ ٤ ساعات على الأقل. بعد ثلاث مرات عدم حضور، نطلب تأكيد الموعد في الاستقبال.",
+    en: "Cancellation policy: cancel or reschedule free of charge (no fee) at least 4 hours before the appointment. After three no-shows we ask you to confirm appointments at reception."
   },
   {
     id: "first-visit",
