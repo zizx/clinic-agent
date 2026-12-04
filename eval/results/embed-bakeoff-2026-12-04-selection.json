@@ -1,0 +1,130 @@
+{
+  "date": "2026-12-04T19:20:09.137Z",
+  "sets": [
+    "dev",
+    "heldout-v0",
+    "heldout-v2"
+  ],
+  "results": {
+    "baai/bge-m3": {
+      "dev": {
+        "n": 40,
+        "lexical": 0.975,
+        "dense": 0.925,
+        "hybrid": 0.95
+      },
+      "heldout-v0": {
+        "n": 48,
+        "lexical": 0.958,
+        "dense": 0.917,
+        "hybrid": 0.958
+      },
+      "heldout-v2": {
+        "n": 60,
+        "lexical": 0.95,
+        "dense": 0.867,
+        "hybrid": 0.983
+      }
+    },
+    "intfloat/multilingual-e5-large": {
+      "dev": {
+        "n": 40,
+        "lexical": 0.975,
+        "dense": 0.925,
+        "hybrid": 0.975
+      },
+      "heldout-v0": {
+        "n": 48,
+        "lexical": 0.958,
+        "dense": 0.938,
+        "hybrid": 0.979
+      },
+      "heldout-v2": {
+        "n": 60,
+        "lexical": 0.95,
+        "dense": 0.9,
+        "hybrid": 1
+      }
+    },
+    "cohere/embed-multilingual-v3.0": {
+      "dev": {
+        "n": 40,
+        "lexical": 0.975,
+        "dense": 0.925,
+        "hybrid": 0.975
+      },
+      "heldout-v0": {
+        "n": 48,
+        "lexical": 0.958,
+        "dense": 0.938,
+        "hybrid": 1
+      },
+      "heldout-v2": {
+        "n": 60,
+        "lexical": 0.95,
+        "dense": 0.9,
+        "hybrid": 0.983
+      }
+    },
+    "cohere/embed-5-fast": {
+      "dev": {
+        "n": 40,
+        "lexical": 0.975,
+        "dense": 0.975,
+        "hybrid": 1
+      },
+      "heldout-v0": {
+        "n": 48,
+        "lexical": 0.958,
+        "dense": 0.938,
+        "hybrid": 0.979
+      },
+      "heldout-v2": {
+        "n": 60,
+        "lexical": 0.95,
+        "dense": 0.917,
+        "hybrid": 1
+      }
+    },
+    "qwen/qwen3-embedding-8b": {
+      "dev": {
+        "n": 40,
+        "lexical": 0.975,
+        "dense": 0.85,
+        "hybrid": 0.975
+      },
+      "heldout-v0": {
+        "n": 48,
+        "lexical": 0.958,
+        "dense": 0.875,
+        "hybrid": 0.979
+      },
+      "heldout-v2": {
+        "n": 60,
+        "lexical": 0.95,
+        "dense": 0.917,
+        "hybrid": 0.967
+      }
+    },
+    "google/gemini-embedding-2": {
+      "dev": {
+        "n": 40,
+        "lexical": 0.975,
+        "dense": 0.95,
+        "hybrid": 1
+      },
+      "heldout-v0": {
+        "n": 48,
+        "lexical": 0.958,
+        "dense": 0.958,
+        "hybrid": 0.979
+      },
+      "heldout-v2": {
+        "n": 60,
+        "lexical": 0.95,
+        "dense": 0.933,
+        "hybrid": 0.983
+      }
+    }
+  }
+}

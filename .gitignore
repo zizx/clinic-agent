@@ -4,3 +4,4 @@ node_modules/
 .wrangler/
 eval/results/*-live-*.json
 .DS_Store
+eval/cache/
