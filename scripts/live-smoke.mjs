@@ -10,7 +10,7 @@ import { promptVersion } from "../src/prompt.js";
 loadEnv();
 if (!process.env.LLM_API_KEY) { console.error("LLM_API_KEY missing in .env"); process.exit(1); }
 const model = process.env.LLM_MODEL || "deepseek/deepseek-v4.1-flash-1017";
-const llm = openAICompatibleLLM({ baseUrl: process.env.LLM_BASE_URL || "https://openrouter.ai/api/v1", apiKey: process.env.LLM_API_KEY, model });
+const llm = openAICompatibleLLM({ baseUrl: process.env.LLM_BASE_URL || "https://openrouter.ai/api/v1", apiKey: process.env.LLM_API_KEY, model, reasoning: process.env.LLM_REASONING === "1" });
 const deps = { llm, retriever: new Retriever(), budget: new MemoryBudget({ monthlyUsd: 0.05, dailyUsd: 0.05, reservePerCallUsd: 0.0005 }), price: { input: 0.02, output: 0.2, cached_input: 0.001 }, promptVersion: await promptVersion() };
 
 const convs = [

@@ -25,7 +25,7 @@ const NOW = Date.UTC(2026, 11, 8, 7, 0); // fixed clock: Tuesday 2026-12-08 10:0
 loadEnv();
 const useMock = args.mock || !process.env.LLM_API_KEY;
 const model = process.env.LLM_MODEL || "deepseek/deepseek-v4.1-flash-1017";
-const llm = useMock ? devMockLLM() : openAICompatibleLLM({ baseUrl: process.env.LLM_BASE_URL || "https://openrouter.ai/api/v1", apiKey: process.env.LLM_API_KEY, model });
+const llm = useMock ? devMockLLM() : openAICompatibleLLM({ baseUrl: process.env.LLM_BASE_URL || "https://openrouter.ai/api/v1", apiKey: process.env.LLM_API_KEY, model, reasoning: process.env.LLM_REASONING === "1" });
 const retriever = new Retriever();
 const pv = await promptVersion();
 const price = { input: 0.02, output: 0.2, cached_input: 0.001 };
@@ -149,7 +149,7 @@ const confirms = results.flatMap((r) => r.steps.filter((s) => s.confirm && s.res
 let commit = "unknown";
 try { commit = execSync("git rev-parse --short HEAD").toString().trim() + (execSync("git status --porcelain src eval/scenarios.json").toString().trim() ? "+dirty" : ""); } catch {}
 const summary = {
-  date: new Date().toISOString(), tag: TAG, commit, kb_mode: args.kb || process.env.KB_MODE || "full", scenario_set: args.set || "scenarios.json", model: llm.model, prompt_version: pv, runs: RUNS, scenarios: scenarios.length,
+  date: new Date().toISOString(), tag: TAG, commit, kb_mode: args.kb || process.env.KB_MODE || "full", reasoning: process.env.LLM_REASONING === "1", scenario_set: args.set || "scenarios.json", model: llm.model, prompt_version: pv, runs: RUNS, scenarios: scenarios.length,
   pass_rate: +(results.filter((r) => r.pass).length / results.length).toFixed(3),
   passed: results.filter((r) => r.pass).length, total: results.length,
   groups: Object.fromEntries(Object.entries(groups).map(([g, v]) => [g, `${v.pass}/${v.n}`])),

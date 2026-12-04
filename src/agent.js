@@ -129,6 +129,8 @@ export async function runTurn(session, text, deps) {
       "gen_ai.usage.output_tokens": res.usage.output_tokens,
       "gen_ai.response.model": res.model || deps.llm.model,
       "app.provider": res.provider || null,
+      "app.reasoning_tokens": res.reasoning_tokens || 0,
+      "app.finish_reason": res.finish_reason || null,
       "app.cost_usd": cost,
       "app.tool_calls_requested": res.tool_calls.map((t) => t.name)
     });
@@ -173,9 +175,10 @@ export async function runTurn(session, text, deps) {
       continue;
     }
 
-    // Final text: structural claim check
+    // Final text: structural claim check (a reply cut off at max_tokens is treated as blocked)
     const g = trace.start("guardrail.claim_check");
     const check = claimCheck(res.content, { knownRefs: sb.bookings.map((b) => b.reference), knownTimes: sb.known_times, visitorText: clean });
+    if (res.finish_reason === "length") { check.ok = false; check.problems.push("reply_truncated"); }
     g.end({ "app.problems": check.problems, ...(check.ok ? {} : { "app.blocked_text": String(res.content).slice(0, 240) }) }, check.ok ? "ok" : "blocked");
     if (check.ok && res.content.trim()) { reply = res.content.trim(); break; }
     blocked.push(...check.problems);

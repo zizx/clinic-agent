@@ -5,7 +5,7 @@
 // never silently fall back to 4-bit endpoints. Data-collecting providers are excluded.
 export const DEFAULT_ROUTING = { order: ["cohere/fp8", "tenstorrent/fp8", "deepinfra/fp8"], allow_fallbacks: false, quantizations: ["fp8", "bf16", "fp16"], data_collection: "deny", require_parameters: true };
 
-export function openAICompatibleLLM({ baseUrl, apiKey, model, extraHeaders = {}, fetchImpl = fetch, providerPrefs = true, routing = DEFAULT_ROUTING }) {
+export function openAICompatibleLLM({ baseUrl, apiKey, model, extraHeaders = {}, fetchImpl = fetch, providerPrefs = true, routing = DEFAULT_ROUTING, reasoning = false }) {
   return {
     model,
     async chat({ messages, tools, sessionId, maxTokens = 320, temperature = 0.2 }) {
@@ -19,6 +19,8 @@ export function openAICompatibleLLM({ baseUrl, apiKey, model, extraHeaders = {},
         usage: { include: true },
         session_id: sessionId
       };
+      // Hidden reasoning is on by default for this model; it costs output tokens and once truncated a reply at max_tokens.
+      body.reasoning = reasoning ? { enabled: true } : { enabled: false };
       if (providerPrefs) {
         // OpenRouter: never route to providers that store/train on prompts; require tool support.
         body.provider = { ...routing };
@@ -58,7 +60,9 @@ export function normalizeResponse(data) {
       cost: typeof u.cost === "number" ? u.cost : undefined
     },
     model: data?.model,
-    provider: data?.provider
+    provider: data?.provider,
+    finish_reason: data?.choices?.[0]?.finish_reason || null,
+    reasoning_tokens: u.completion_tokens_details?.reasoning_tokens || 0
   };
 }
 

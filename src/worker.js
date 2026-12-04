@@ -23,7 +23,7 @@ async function build(env) {
       retriever = new Retriever({ vectors: vecs, embed });
     } catch { /* fall back to lexical-only retrieval */ }
   }
-  const llm = openAICompatibleLLM({ baseUrl: env.LLM_BASE_URL, apiKey: env.LLM_API_KEY, model: env.LLM_MODEL });
+  const llm = openAICompatibleLLM({ baseUrl: env.LLM_BASE_URL, apiKey: env.LLM_API_KEY, model: env.LLM_MODEL, reasoning: env.LLM_REASONING === "1" });
   cached = {
     store: new D1Store(env.DB),
     budget: new D1Budget(env.DB),

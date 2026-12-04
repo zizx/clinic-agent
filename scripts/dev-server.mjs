@@ -19,7 +19,7 @@ loadEnv();
 
 const PORT = +process.env.PORT || 8787;
 const llm = process.env.LLM_API_KEY
-  ? openAICompatibleLLM({ baseUrl: process.env.LLM_BASE_URL || "https://openrouter.ai/api/v1", apiKey: process.env.LLM_API_KEY, model: process.env.LLM_MODEL })
+  ? openAICompatibleLLM({ baseUrl: process.env.LLM_BASE_URL || "https://openrouter.ai/api/v1", apiKey: process.env.LLM_API_KEY, model: process.env.LLM_MODEL, reasoning: process.env.LLM_REASONING === "1" })
   : devMockLLM();
 
 const app = createApp({
