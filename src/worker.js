@@ -7,7 +7,9 @@ import { createApp } from "./app.js";
 import { D1Store } from "./store.js";
 import { D1Budget } from "./budget.js";
 import { Retriever } from "./rag.js";
-import { KB, chunkText } from "./kb.js";
+import { KB } from "./kb.js";
+import { openRouterEmbedder } from "./embed.js";
+import KB_VECTORS from "./kb-vectors.json";
 import { openAICompatibleLLM } from "./llm.js";
 import { promptVersion } from "./prompt.js";
 
@@ -15,14 +17,11 @@ let cached = null;
 
 async function build(env) {
   if (cached) return cached;
-  let retriever = new Retriever();
-  if (env.AI) {
-    try {
-      const embed = async (text) => (await env.AI.run("@cf/baai/bge-m3", { text: [text] })).data[0];
-      const vecs = (await env.AI.run("@cf/baai/bge-m3", { text: KB.map(chunkText) })).data;
-      retriever = new Retriever({ vectors: vecs, embed });
-    } catch { /* fall back to lexical-only retrieval */ }
-  }
+  // Hybrid retrieval: lexical + dense (OpenRouter embeddings, same key); chunk vectors are bundled.
+  const embed = openRouterEmbedder({ apiKey: env.LLM_API_KEY });
+  const retriever = KB_VECTORS.ids.join() === KB.map((c) => c.id).join()
+    ? new Retriever({ vectors: KB_VECTORS.vectors, embed: (t) => embed(t, "q") })
+    : new Retriever();
   const llm = openAICompatibleLLM({ baseUrl: env.LLM_BASE_URL, apiKey: env.LLM_API_KEY, model: env.LLM_MODEL, reasoning: env.LLM_REASONING === "1" });
   cached = {
     store: new D1Store(env.DB),

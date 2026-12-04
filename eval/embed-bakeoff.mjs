@@ -52,7 +52,7 @@ for (const model of FINAL ? [FINAL] : MODELS) {
     const pairs = JSON.parse(await readFile(new URL(path, import.meta.url), "utf8"));
     const qv = await embed(model, pairs.map((p) => p.q), "q");
     const qmap = new Map(pairs.map((p, i) => [p.q, qv[i]]));
-    const hybrid = new Retriever({ vectors: dv, embed: async (t) => qmap.get(t) });
+    const hybrid = new Retriever({ vectors: dv, embed: async (t) => qmap.get(t), ...(process.env.DENSE_FLOOR ? { denseFloor: +process.env.DENSE_FLOOR, denseStrong: +process.env.DENSE_STRONG } : {}) });
     let dense = 0, hyb = 0, lex = 0;
     for (const [i, p] of pairs.entries()) {
       const order = dv.map((v, k) => [cos(qv[i], v), k]).sort((a, b) => b[0] - a[0]).slice(0, 2).map(([, k]) => KB[k].id);
@@ -65,7 +65,7 @@ for (const model of FINAL ? [FINAL] : MODELS) {
   }
   console.log(model.padEnd(34), JSON.stringify(results[model]));
 }
-const tag = FINAL ? `final-${FINAL.replace(/\//g, "_")}` : "selection";
+const tag = (FINAL ? `final-${FINAL.replace(/\//g, "_")}` : "selection") + (process.env.DENSE_FLOOR ? `-floor${process.env.DENSE_FLOOR}-strong${process.env.DENSE_STRONG}` : "");
 const file = `eval/results/embed-bakeoff-${new Date().toISOString().slice(0, 10)}-${tag}.json`;
 await writeFile(new URL(`../${file}`, import.meta.url), JSON.stringify({ date: new Date().toISOString(), sets: Object.keys(SETS), results }, null, 2));
 console.log("written:", file);

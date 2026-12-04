@@ -11,6 +11,7 @@ import { createApp } from "../src/app.js";
 import { MemoryStore } from "../src/store.js";
 import { MemoryBudget } from "../src/budget.js";
 import { Retriever } from "../src/rag.js";
+import { makeRetriever } from "./retriever.mjs";
 import { openAICompatibleLLM } from "../src/llm.js";
 import { promptVersion } from "../src/prompt.js";
 import { devMockLLM } from "./dev-mock-llm.mjs";
@@ -26,7 +27,7 @@ const app = createApp({
   store: new MemoryStore(),
   budget: new MemoryBudget(),
   llm,
-  retriever: new Retriever(),
+  retriever: makeRetriever(process.env.LLM_API_KEY),
   price: { input: +(process.env.PRICE_IN || 0.1), output: +(process.env.PRICE_OUT || 0.4), cached_input: 0.025 },
   promptVersion: await promptVersion(),
   allowedOrigin: "*"

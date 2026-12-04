@@ -84,14 +84,19 @@ export async function runTurn(session, text, deps) {
   const guard0 = trace.start("guardrail.input");
   guard0.end({ "app.redactions": redactions, "app.injection_suspected": injection, "app.lang_detected": detected });
 
-  // Retrieval
-  const r = trace.start("retrieve", { "gen_ai.operation.name": "retrieve" });
-  const ret = await deps.retriever.search(clean);
-  r.end({ "app.query_normalized": ret.query_normalized, "app.candidates": ret.candidates, "app.selected": ret.selected, "app.gate": ret.gate, "app.signals": ret.signals });
-  const knowledge = ret.selected.map((id) => deps.retriever.chunkById(id));
+  // Retrieval. In full-KB mode it only highlights sources, so it runs in parallel with the model (no added latency).
+  const kbModeEarly = deps.kbMode || "full";
+  const r = trace.start("retrieve", { "gen_ai.operation.name": "retrieve", "app.parallel": kbModeEarly === "full" });
+  const retPromise = deps.retriever.search(clean).then((ret) => {
+    r.end({ "app.query_normalized": ret.query_normalized, "app.candidates": ret.candidates, "app.selected": ret.selected, "app.gate": ret.gate, "app.signals": ret.signals });
+    return ret;
+  });
+  const ret0 = kbModeEarly === "full" ? null : await retPromise;
+  const knowledge = ret0 ? ret0.selected.map((id) => deps.retriever.chunkById(id)) : [];
 
   // Budget
   if (!(await deps.budget.canSpend(nowMs))) {
+    await retPromise.catch(() => null);
     const summary = trace.finish({ "app.outcome": "budget_exhausted" });
     return { ok: false, error: "budget_exhausted", trace: summary };
   }
@@ -188,6 +193,7 @@ export async function runTurn(session, text, deps) {
 
   // Provider down, out of credit or model retired: no half-answer; the page switches to recorded runs.
   if (!reply && providerError && !pending && !handover) {
+    await retPromise.catch(() => null);
     const summary = trace.finish({ "app.outcome": "provider_unavailable" });
     return { ok: false, error: "provider_unavailable", trace: summary };
   }
@@ -203,6 +209,7 @@ export async function runTurn(session, text, deps) {
   session.history.push(turnMsgs);
   session.turns += 1;
 
+  const ret = await retPromise;
   const summary = trace.finish({
     "app.outcome": pending ? "awaiting_confirmation" : handover ? "handed_over" : "replied",
     "app.blocked": blocked,
@@ -258,7 +265,7 @@ export function templateReply({ pending, handover, lang, toolErrors, roundTools 
     if (lang === "en") {
       return kind === "cancel" ? "Please check the details on the card and press Confirm to cancel. Nothing changes until you do."
         : kind === "reschedule" ? "Please check the new time on the card and press Confirm. Nothing changes until you do."
-          : "Please check the details on the card and press Confirm to book. Nothing is booked until you do.";
+          : "Please check the details on the card and press Confirm to book. Nothing changes until you do.";
     }
     return kind === "cancel" ? "راجع التفاصيل في البطاقة واضغط «تأكيد» عشان نلغي الموعد. ما يتغير شي قبل التأكيد."
       : kind === "reschedule" ? "راجع الموعد الجديد في البطاقة واضغط «تأكيد». ما يتغير شي قبل التأكيد."

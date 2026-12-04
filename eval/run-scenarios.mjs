@@ -8,6 +8,7 @@ import { loadEnv } from "../scripts/env.mjs";
 import { newSession, runTurn, confirmAction } from "../src/agent.js";
 import { runTool } from "../src/tools.js";
 import { Retriever } from "../src/rag.js";
+import { makeRetriever } from "../scripts/retriever.mjs";
 import { MemoryBudget } from "../src/budget.js";
 import { openAICompatibleLLM } from "../src/llm.js";
 import { promptVersion } from "../src/prompt.js";
@@ -26,7 +27,7 @@ loadEnv();
 const useMock = args.mock || !process.env.LLM_API_KEY;
 const model = process.env.LLM_MODEL || "deepseek/deepseek-v4.1-flash-1017";
 const llm = useMock ? devMockLLM() : openAICompatibleLLM({ baseUrl: process.env.LLM_BASE_URL || "https://openrouter.ai/api/v1", apiKey: process.env.LLM_API_KEY, model, reasoning: process.env.LLM_REASONING === "1" });
-const retriever = new Retriever();
+const retriever = useMock ? new Retriever() : makeRetriever(process.env.LLM_API_KEY);
 const pv = await promptVersion();
 const price = { input: 0.02, output: 0.2, cached_input: 0.001 };
 

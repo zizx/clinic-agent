@@ -70,7 +70,9 @@ export class Retriever {
    * @param {Array<number[]>} [opts.vectors] precomputed chunk embeddings (same order), optional
    * @param {(text:string)=>Promise<number[]>} [opts.embed] query embedder, optional
    */
-  constructor({ chunks = KB, vectors = null, embed = null } = {}) {
+  constructor({ chunks = KB, vectors = null, embed = null, denseFloor = 0.1, denseStrong = 0.15 } = {}) {
+    // Cosine scales differ by embedding model; floors are calibrated on the seen sets (see CHANGELOG).
+    this.denseFloor = denseFloor; this.denseStrong = denseStrong;
     this.chunks = chunks;
     this.vectors = vectors;
     this.embed = embed;
@@ -95,7 +97,7 @@ export class Retriever {
       } catch { denseScores = null; }
     }
     const rankings = [rankOf(wordScores), rankOf(charScores)];
-    if (denseScores) rankings.push(rankOf(denseScores.map((s) => (s > 0.3 ? s : 0))));
+    if (denseScores) rankings.push(rankOf(denseScores.map((s) => (s > this.denseFloor ? s : 0))));
 
     const fused = this.chunks.map((_, i) => rankings.reduce((acc, r) => acc + (r.has(i) ? 1 / (rrfK + r.get(i)) : 0), 0));
     const order = fused.map((s, i) => [s, i]).filter(([s]) => s > 0).sort((a, b) => b[0] - a[0]).slice(0, k);
@@ -115,7 +117,7 @@ export class Retriever {
     for (const c of candidates) {
       if (selected.length >= maxSelected) break;
       const strongLexical = c.bm25_word >= minWordScore && (c.coverage >= minCoverage || c.bm25_word >= strongWordScore);
-      const strongDense = c.dense !== null && c.dense >= 0.55;
+      const strongDense = c.dense !== null && c.dense >= this.denseStrong;
       if (c.fused >= minFused && (strongLexical || strongDense)) selected.push(c.id);
     }
     return {
@@ -125,7 +127,7 @@ export class Retriever {
       candidates,
       selected,
       gate: selected.length ? "pass" : "no_confident_match",
-      signals: denseScores ? ["bm25_word", "bm25_char4", "dense_bge_m3"] : ["bm25_word", "bm25_char4"]
+      signals: denseScores ? ["bm25_word", "bm25_char4", "dense"] : ["bm25_word", "bm25_char4"]
     };
   }
 

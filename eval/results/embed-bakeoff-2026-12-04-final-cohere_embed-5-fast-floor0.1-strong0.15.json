@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-04T19:22:38.036Z",
+  "sets": [
+    "heldout-v3"
+  ],
+  "results": {
+    "cohere/embed-5-fast": {
+      "heldout-v3": {
+        "n": 60,
+        "lexical": 0.767,
+        "dense": 0.917,
+        "hybrid": 0.95
+      }
+    }
+  }
+}

@@ -38,6 +38,15 @@ test("retrieval finds the right chunk for dialect, MSA, English and Arabizi-free
   }
 });
 
+test("bundled KB vectors are fresh (rebuild with scripts/build-kb-vectors.mjs after KB edits)", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const { KB, chunkText } = await import("../src/kb.js");
+  const { kbHash } = await import("../src/embed.js");
+  const v = JSON.parse(await readFile(new URL("../src/kb-vectors.json", import.meta.url), "utf8"));
+  assert.equal(v.kb_hash, await kbHash(KB.map(chunkText)));
+  assert.equal(v.vectors.length, KB.length);
+});
+
 test("retrieval gate refuses to inject knowledge for off-topic questions", async () => {
   const r = new Retriever();
   const res = await r.search("who won the football match yesterday");
