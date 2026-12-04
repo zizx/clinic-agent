@@ -13,16 +13,17 @@ export const TOOL_SCHEMAS = [
     type: "function",
     function: {
       name: "check_availability",
-      description: "Find free appointment slots. Pass the date as the visitor said it (e.g. 'بكرة', 'next Sunday', '2026-12-08'); the server resolves it in Riyadh time.",
+      description: "Find free slots. Pass the date as the visitor said it ('بكرة', 'next Sunday'); the server resolves it. To reschedule, pass the booking reference instead of service.",
       parameters: {
         type: "object",
         properties: {
           service: { type: "string", enum: SERVICE_IDS },
+          reference: { type: "string", description: "Existing booking (EB-NNNN) when rescheduling; its service is used." },
           date: { type: "string", description: "Date as said by the visitor, or YYYY-MM-DD." },
           doctor: { type: "string", enum: DOCTOR_IDS },
           time_of_day: { type: "string", enum: ["morning", "afternoon", "evening", "any"] }
         },
-        required: ["service", "date"],
+        required: ["date"],
         additionalProperties: false
       }
     }
@@ -104,6 +105,13 @@ export function runTool(sb, name, args, { nowMs = Date.now(), randomId = default
   args = args && typeof args === "object" ? args : {};
   switch (name) {
     case "check_availability": {
+      let booking = null;
+      if (args.reference) {
+        const ref = String(args.reference).trim().toUpperCase();
+        booking = sb.bookings.find((x) => x.reference === ref && x.status === "booked");
+        if (!booking) return { result: err("reference_not_found") };
+        args = { ...args, service: args.service || booking.service_id };
+      }
       if (!SERVICE_IDS.includes(args.service)) return { result: err("invalid_service", { allowed: SERVICE_IDS }) };
       if (args.doctor && !DOCTOR_IDS.includes(args.doctor)) return { result: err("invalid_doctor", { allowed: DOCTOR_IDS }) };
       const r = resolveDate(args.date, nowMs);
@@ -116,8 +124,13 @@ export function runTool(sb, name, args, { nowMs = Date.now(), randomId = default
       const free = slotsForDate(sb, r.date, { serviceId: args.service, doctorId: args.doctor || null, nowMs })
         .filter((s) => s.state === "free")
         .filter((s) => { const h = +s.time.slice(0, 2); return h >= from && h < to; });
-      const slots = free.slice(0, 5).map((s) => ({ slot_id: s.slot_id, time: s.time, doctor: doctorById(s.doctor_id).name_en }));
-      return { result: { status: slots.length ? "ok" : "no_slots", date: r.date, service: args.service, slots, more_available: Math.max(0, free.length - slots.length) } };
+      // One slot per time (first doctor), so the visitor picks a time, not a doctor, unless they asked for one.
+      const byTime = [];
+      for (const s of free) if (!byTime.some((x) => x.time === s.time)) byTime.push(s);
+      const slots = byTime.slice(0, 5).map((s) => ({ slot_id: s.slot_id, time: s.time, doctor: doctorById(s.doctor_id).name_en }));
+      const out = { status: slots.length ? "ok" : "no_slots", date: r.date, service: args.service, slots, more_times: Math.max(0, byTime.length - slots.length) };
+      if (booking) out.rescheduling = booking.reference;
+      return { result: out };
     }
     case "book_appointment": {
       const p = parseSlotId(args.slot_id);

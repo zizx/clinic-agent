@@ -36,3 +36,10 @@
   - KB, off-topic and price scenarios × 2 runs pass **12/12**;
   - RAG dev-set recall@2 is unchanged at 0.925 (no regression).
 - Files: `eval/results/scenarios-2026-12-04-it2-retrieval.json`, `eval/results/rag-2026-12-04.json`.
+
+## 2026-12-04: iteration 3, tool design for reschedule and slot choice
+- `check_availability` accepts `reference` (EB-NNNN) for reschedules and uses that booking's service. It returns one slot per time, so the visitor chooses a time rather than a doctor; the response field is now `more_times`. 1 new test (29 green).
+- **Arabic booking group × 2 runs: 16/16 (before, 6/8 in the 1-run baseline).** b5 (reschedule) now passes; b1 no longer asks "which doctor".
+- One blocked attempt was a genuine false claim («حجزت لك… بس اضغطي التأكيد»), caught correctly. It is the target of the prompt iteration.
+- Model calls per message in this group: 2.04 (tool turns need 2 by design).
+- File: `eval/results/scenarios-2026-12-04-it3-tools.json`.

@@ -71,6 +71,18 @@ test("if the model keeps making false claims, the visitor gets a safe fallback",
   assert.match(t.reply, /couldn't answer that reliably/);
 });
 
+test("reschedule lookup by reference uses the booking's service; one slot per time", () => {
+  const s = newSession("s13", NOW);
+  const a = runTool(s.sandbox, "check_availability", { service: "cleaning", date: "بكرة" }, { nowMs: NOW });
+  assert.equal(new Set(a.result.slots.map((x) => x.time)).size, a.result.slots.length);
+  runTool(s.sandbox, "book_appointment", { slot_id: a.result.slots[0].slot_id, service: "cleaning", first_name: "Ali" }, { nowMs: NOW, randomId: () => "r1" });
+  const ref = confirmAction(s, "r1", { nowMs: NOW }).result.reference;
+  const r = runTool(s.sandbox, "check_availability", { reference: ref, date: "الأحد" }, { nowMs: NOW });
+  assert.equal(r.result.service, "cleaning");
+  assert.equal(r.result.rescheduling, ref);
+  assert.equal(runTool(s.sandbox, "check_availability", { reference: "EB-0001", date: "الأحد" }, { nowMs: NOW }).result.error, "reference_not_found");
+});
+
 test("Friday is closed and the next open day is returned", () => {
   const s = newSession("s5", NOW);
   const r = runTool(s.sandbox, "check_availability", { service: "cleaning", date: "الجمعة" }, { nowMs: NOW });
