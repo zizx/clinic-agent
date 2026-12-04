@@ -14,6 +14,8 @@ import { Retriever } from "../src/rag.js";
 import { openAICompatibleLLM } from "../src/llm.js";
 import { promptVersion } from "../src/prompt.js";
 import { devMockLLM } from "./dev-mock-llm.mjs";
+import { loadEnv } from "./env.mjs";
+loadEnv();
 
 const PORT = +process.env.PORT || 8787;
 const llm = process.env.LLM_API_KEY

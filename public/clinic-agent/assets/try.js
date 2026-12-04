@@ -3,7 +3,7 @@ import { STR, DOCTORS } from "./i18n.js";
 import { h, ltr, api, ApiError, initialLang, applyLang, langSwitch, brandMark, usd, int, ms, dayParts, reducedMotion } from "./common.js";
 
 const KEY = "ebt.try.v1";
-const TURNSTILE_SITEKEY = document.querySelector('meta[name="turnstile-sitekey"]')?.content || "";
+let TURNSTILE_SITEKEY = document.querySelector('meta[name="turnstile-sitekey"]')?.content || "";
 const PREVIEW = new URLSearchParams(location.search).get("preview"); // design review: ?preview=budget_exhausted etc.
 
 /* ---------------- state ---------------- */
@@ -509,18 +509,42 @@ async function openRecorded(id) {
   document.body.append(dlg);
   dlg.showModal();
 
-  // Recorded runs land later as public/clinic-agent/recorded/<id>.json: [{ message, reply }].
+  // Recorded runs: public/clinic-agent/recorded/<id>.json =
+  // {id, recorded_at, model, prompt_version, steps:[{message, response} | {confirm:true, response}]}
   try {
     const res = await fetch(`../recorded/${id}.json`, { headers: { accept: "application/json" } });
     if (!res.ok) return;
     const run = await res.json();
-    if (!Array.isArray(run) || !run.length) return;
-    player.replaceChildren(...run.flatMap((t) => [
-      h("div.msg.me", h("div.bubble", { dir: "auto" }, t.message)),
-      h("div.msg.bot", h("div.bubble", { dir: "auto" }, t.reply)),
-    ]));
-    player.style.placeItems = "stretch";
+    if (!Array.isArray(run?.steps) || !run.steps.length) return;
+    player.classList.add("has-run");
+    player.replaceChildren(
+      h("p.rec-meta", T.recordedMeta(run.recorded_at ? dayParts(String(run.recorded_at).slice(0, 10), lang).full : "–", run.model || "–", run.prompt_version)),
+      h("div.rec-steps", run.steps.flatMap((st) => recordedStep(st))));
   } catch { /* keep placeholder */ }
+}
+
+function recordedStep(st) {
+  const r = st.response || {};
+  const out = [];
+  if (st.confirm) {
+    out.push(h("div.rec-event", icon.check(), T.recConfirmPressed));
+    if (r.message) out.push(h("div.msg.bot", h("div.bubble", { dir: "auto" }, rich(r.message))));
+    if (r.efficiency) out.push(h("div.rec-line", effBadge(r.efficiency)));
+    return out;
+  }
+  if (st.message) out.push(h("div.msg.me", h("div.bubble", { dir: "auto" }, rich(st.message))));
+  if (r.reply) out.push(h("div.msg.bot", h("div.bubble", { dir: "auto" }, rich(r.reply))));
+  if (r.pending) out.push(h("div.rec-event", icon.shield(), T.confirmEyebrow));
+  if (r.handover) out.push(h("div.rec-event", T.staffEyebrow, ": ", T.staffReason[r.handover.reason] || r.handover.reason));
+  const tot = r.trace?.totals;
+  const blocked = r.trace?.attributes?.["app.blocked"] || [];
+  const inj = r.trace?.spans?.find((s) => s.name === "guardrail.input")?.attributes?.["app.injection_suspected"];
+  if (tot) out.push(h("div.rec-line",
+    h("span.rec-tot", T.tTools, " ", ltr(int(tot.tool_calls)), " · ", T.tModel, " ", ltr(int(tot.model_calls)), " · ", ltr(usd(tot.cost_usd)), " · ", ltr(ms(tot.duration_ms))),
+    inj ? h("span.rec-flag", T.gInjection) : null,
+    blocked.map((b) => h("span.rec-flag.bad", T.blocked, ": ", ltr(b, "mono")))));
+  if (!r.ok && r.error) out.push(h("div.rec-line", ltr(r.error, "mono")));
+  return out;
 }
 
 /* ---------------- calendar ---------------- */
@@ -574,11 +598,15 @@ function renderCalendar() {
   body.append(h("div.legend", { "aria-hidden": "true" },
     h("span", h("i.slot-free"), T.free), h("span", h("i.slot-taken"), T.taken), h("span", h("i.slot-yours"), T.yours)));
 
-  const docIds = Object.keys(DOCTORS).sort((a, b) => DOCTORS[a].order - DOCTORS[b].order);
+  const apiDocs = new Map((cal.doctors || []).map((d) => [d.id, d]));
+  const docIds = apiDocs.size ? [...apiDocs.keys()] : Object.keys(DOCTORS).sort((a, b) => DOCTORS[a].order - DOCTORS[b].order);
   for (const s of day.slots) if (!docIds.includes(s.doctor_id)) docIds.push(s.doctor_id);
   const times = [...new Set(day.slots.map((s) => s.time))].sort();
   const byKey = new Map(day.slots.map((s) => [s.time + "|" + s.doctor_id, s]));
-  const docName = (id) => DOCTORS[id]?.[lang] || id;
+  const docFull = (id) => apiDocs.get(id)?.["name_" + lang] || DOCTORS[id]?.[lang] || id;
+  // Column headers drop the "(fictional)" suffix to fit; the banner and the full name in title/aria keep it.
+  const docName = (id) => docFull(id).replace(/\s*[(（][^)）]*[)）]\s*$/, "");
+  const docTitle = (id) => apiDocs.get(id)?.["title_" + lang] || "";
   const stateName = { free: T.free, taken: T.taken, yours: T.yours };
 
   const tbody = h("tbody");
@@ -600,7 +628,7 @@ function renderCalendar() {
   }
   body.append(h("div.grid-wrap",
     h("table.slots", { "aria-label": dayParts(day.date, lang).full },
-      h("thead", h("tr", h("th.t", h("span.sr-only", T.fTime)), docIds.map((d) => h("th", { scope: "col" }, docName(d))))),
+      h("thead", h("tr", h("th.t", h("span.sr-only", T.fTime)), docIds.map((d) => h("th", { scope: "col", title: [docFull(d), docTitle(d)].filter(Boolean).join(" · ") }, docName(d), h("span.sr-only", ", " + docFull(d)))))),
       tbody)));
   arrive = new Set();
 
@@ -608,7 +636,7 @@ function renderCalendar() {
   body.append(h("div.bookings", h("h3", T.bookings), bk.length
     ? h("ul", bk.map((b) => h(`li${b.status === "cancelled" ? ".cancelled" : ""}`,
         h("span.ref", ltr(b.reference)),
-        h("span", h("span", docName(b.doctor_id)), h("br"), h("span.when", dateLabel(b.date), " · ", ltr(b.time, "num"))))))
+        h("span", h("span", docFull(b.doctor_id)), h("br"), h("span.when", dateLabel(b.date), " · ", ltr(b.time, "num"))))))
     : h("p.none", T.noBookings)));
 }
 
@@ -831,9 +859,16 @@ async function boot() {
   try {
     const r = await api("/health");
     health = r;
+    if (!TURNSTILE_SITEKEY && r.turnstile_sitekey) TURNSTILE_SITEKEY = r.turnstile_sitekey;
     if (r.kill_switch) S.block = "demo_paused";
   } catch { /* health is optional */ }
   if (PREVIEW) S.block = PREVIEW === "message_too_long" ? null : PREVIEW;
+  if (!S.sessionId && !S.calendar?.days?.length) {
+    try {
+      const p = await api("/calendar/preview");
+      if (p.calendar) { S.calendar = p.calendar; S.day = p.calendar.days?.[0]?.date || null; }
+    } catch { /* ghost grid stays */ }
+  }
   shell();
   if (PREVIEW === "message_too_long") {
     el.ta.value = "x".repeat(S.maxChars + 12); el.sync(); showInlineError(T.tooLong(S.maxChars), "long");
