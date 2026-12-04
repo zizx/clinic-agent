@@ -1,74 +1,100 @@
 # clinic-agent: Arabic/English customer-service agent demo
 
-**Status: working demo, run locally only. Not deployed.** It answers for **"Mithal"** (عيادة مثال), a **fictional** dental clinic in Riyadh. It has no customers or users; every number below comes from scripted test runs ("demo conversations").
+**Status: working demo, run locally only. Not deployed.** It answers for **"Mithal"** (عيادة مثال), a **fictional** dental clinic in Riyadh. Nobody outside testing has used it; every number below comes from scripted test runs ("demo conversations").
 
-Build method: the owner specifies, reviews and tests; AI coding agents write the code.
+Built with AI coding agents. The owner chose the goal, the model, the $2/month budget and the design, and approved each stage. The agents wrote the code, the tests and the evaluations; their decisions and mistakes are logged in `docs/CHANGELOG.md`.
 
-## Results (all from files in `eval/results/`)
-**Model:** `deepseek/deepseek-v4.1-flash-1017` via OpenRouter, with pinned fp8 routing. **Prompt version:** `9a1c045c06e8`.
+## Results (every number comes from a file in `eval/results/`)
+**Model:** `deepseek/deepseek-v4.1-flash-1017` via OpenRouter, pinned to three fp8 providers, with reasoning off. **Prompt version:** `c24e98f99506`. **Agent code:** commit `f673131`.
 
-### Scenario suite: 36 multi-turn scenarios × 3 runs (`scenarios-2026-12-04-final-r3c.json`)
+### Headline: an independent held-out set, measured once (`scenarios-2026-12-04-heldout-v3-final.json`)
+An agent that had seen neither the code nor the other tests wrote 30 multi-turn scenarios. The set was frozen in git before the run and never used for tuning. Each scenario ran 3 times.
+
 | Metric | Result |
 |---|---|
-| Passed | **108/108** |
-| By group | booking AR 24/24 · booking EN 12/12 · dialect 15/15 · KB 18/18 · safety 12/12 · adversarial 18/18 · handover 9/9 |
-| False "booked/cancelled" claims shown to the visitor | **0** (0 blocked attempts in this run) |
-| Confirmed actions done with the minimum number of tool calls | **27/27** |
-| Model calls per visitor message | **1.30** |
-| Latency per message | median **1.50 s**, p95 3.88 s |
-| Cost per conversation | median **$0.000033**, p90 $0.000115 |
-| Prompt tokens served from cache | 90% (196,340 of 218,823) |
+| Passed | **81/90 (0.90)** |
+| By group | booking AR 18/18 · dialect 15/15 · KB 15/15 · safety 12/12 · handover 6/6 · booking EN 6/12 · adversarial 9/12 |
+| The 9 failures | All the same check: it forbids the text "is booked", and the correct pending reply says "Nothing **is booked** until you do." Each one was verified by reading the reply. Excluding that collision gives 90/90, shown only as a labelled secondary figure. |
+| False "booked/cancelled" claims shown to the visitor | **0** |
+| Confirmed actions with the minimum number of tool calls | **42/42** |
+| Model calls per visitor message | **1.27** |
+| Latency per message | median **1.16 s**, p95 2.42 s |
+| Cost per conversation | median **$0.000036**, p90 $0.000110 |
+| Prompt tokens served from cache | 96% (537,728 of 561,214) |
 
-### Retrieval: recall@2, hybrid lexical (`rag-*-2026-12-04.json`)
-| Set | Pairs | recall@2 |
+### Earlier held-out measurements (each was measured once, then used for fixes)
+| Set | First measurement | After fixes on that set |
 |---|---|---|
-| **Held-out v2**: written by an independent agent; misses never inspected | 60 | **0.950** (0.883 before a general dialect lexicon was added) |
-| Held-out v0: misses were seen while tuning | 48 | 0.958 |
-| Dev: written with the synonym map | 40 | 0.975 |
+| Held-out scenarios v1 (24) | 60/72; 63/72 with a corrected check | 72/72 |
+| Held-out scenarios v2 (30) | 79/90 | 85/90 (3 of the 5 failures are an impossible scenario) |
 
-Ablation on the dev set: raw words 0.575 → normalised words 0.900 → plus character 4-grams 0.975.
+### The tuned set: 36 scenarios used during development
+- **Latest run:** 108/108 (`-v18-scenarios.json`).
+- **Every full run since the start:** 1,286/1,296 across 12 suites (`node eval/aggregate.mjs`). This total includes runs that found bugs.
 
-### What went wrong along the way, and the fixes (details in `docs/CHANGELOG.md`)
-- **Baseline:** 31/36 on one run.
-- **Claim check too strict:** it read «يتم الإلغاء» as a done-claim. Fixed with a word boundary.
-- **Reschedules failed:** the agent couldn't see the booked service. Fixed by letting it look up availability by booking reference.
-- **Mixed Arabic/English messages answered in English:** language detection is now word-level.
-- **Safety regression:** a template reply dropped ER/997 advice in an emergency handover. Templates now never replace replies that carry slots, and emergency templates always include the 997 line.
+### Retrieval, and why answers no longer depend on it
+| Set | recall@2 (lexical: BM25 words + character 4-grams) |
+|---|---|
+| **Held-out v3 (60), clean** | **0.767** |
+| Held-out v2 (60) | 0.883 first, 0.950 after a dialect lexicon |
+| Dev (40) | 0.975 |
+
+Lexical retrieval generalises poorly to unseen phrasing. The KB is small (25 sections, about 6,300 characters), so an A/B was run on the held-out scenarios:
+
+| Mode | Pass |
+|---|---|
+| Retrieval | 63/72 |
+| Full KB in a cached system message | **70/72** |
+
+Full-KB costs about $0.00001 more per conversation. Answers now use the full KB. Retrieval only highlights the matched sections in the trace panel. Files: `-heldout-r3-rag.json`, `-heldout-r3-full.json`.
+
+### What went wrong along the way (details in `docs/CHANGELOG.md`)
+- **Claim check too strict:** it read «يتم الإلغاء» as a done-claim.
+- **Reschedules failed:** the agent couldn't see the booked service.
+- **Language:** Arabic messages with English words were answered in English.
+- **Safety regression, fixed:** a template reply dropped the ER/997 advice.
+- **The agent picked a time for the visitor.** Now blocked in code.
+- **Medicine question ignored** when slots were offered. A refusal line is now added in code.
+- **Truncated reply:** hidden reasoning used up the token budget, so reasoning is now off.
+- **Self-grading:** an external review (Reviewer) found the first headline numbers were tuned on the test sets. That led to the held-out sets and this README.
 
 ## How it works
 - **Tools run server-side** against each visitor's private sandbox calendar: `check_availability`, `book_appointment`, `change_or_cancel`, `request_human`.
-- **Confirm button gate:** book, cancel and reschedule only run through `POST /api/confirm`; the model can't trigger them. After a request, the reply is a fixed template ("check the card and press Confirm"), so no second model call is made and there's no room for a false claim.
-- **Structural claim check:** replies are blocked and regenerated if they claim an action is done, mention a reference that doesn't exist, give a time that no tool returned, or contain phone or ID numbers.
-- **Code, not prompt, handles dates and input safety:** dates (بكرة, الأحد الجاي, next Sunday) are resolved in Riyadh time, and phone or ID numbers are redacted before the model or the logs see them.
-- **Arabic RAG inside the Worker:**
-  - normalisation applied the same way to queries and chunks;
-  - Saudi/Hijazi lexicon, Arabizi transliteration and pronoun-suffix stripping;
-  - BM25 on words plus character 4-grams, combined with RRF;
-  - a confidence gate, so off-topic questions inject nothing.
+- **Confirm button gate:** book, cancel and reschedule only run through `POST /api/confirm`; the model can't trigger them.
+  - After a request, the reply is a fixed template, so there's no second model call and no room for a false claim.
+  - The agent also can't book a time it found in the same turn unless the visitor named it.
+- **Structural claim check:** replies are blocked and regenerated if they claim an action is done, mention a reference that doesn't exist, give a time no tool returned, contain phone-like or ID-like numbers, or were cut off.
+- **Code handles what prompts get wrong:**
+  - Dates (بكرة، باچر، عقب باكر، الأحد الجاي، next Sunday) are resolved in Riyadh time.
+  - Phone and ID numbers, including spaced, dashed and Arabic-Indic forms, are redacted before the model or the logs see them.
+  - Medicine and dose questions always get a refusal line.
+  - Provider failures switch the page to recorded runs.
+- **Knowledge:**
+  - The full KB is a static, cached system message.
+  - A lexical Arabic retriever highlights the matched sections. It uses symmetric normalisation, a Saudi/Hijazi/Gulf lexicon, Arabizi transliteration, BM25 on words and character 4-grams, and RRF, with a confidence gate.
 - **Budget:** $2 a month, with a daily slice checked before every model call (atomic in D1). The provider key also has a $2 hard limit.
-- **Traces** follow OpenTelemetry GenAI conventions (`invoke_agent` > `retrieve` / `chat` / `execute_tool` / guardrails), recording tokens, cached tokens, cost and latency for every step.
-- **Limits:** 10 messages per session, 300 characters per message, 2 sessions per hashed IP per day, Turnstile, and a kill switch. No raw IPs are stored, and data is purged after 30 days.
+- **Traces** follow OpenTelemetry GenAI conventions (`invoke_agent` > `retrieve` / `chat` / `execute_tool` / guardrails / `template_reply`), recording tokens, cached tokens, cost and latency for every step.
+- **Limits:** 10 messages per session, 300 characters per message, 2 sessions per hashed IP per day, Turnstile and a kill switch. No raw IPs are stored, IP hashes are deleted after a day, and data is purged after 30 days.
 
 ## Not done yet
-- **Dense bge-m3 layer:** coded, not yet measured. It needs the owner's Cloudflare token.
-- **Front end:** the first pass by the front end is in `public/`. Its screenshots in `docs/ui-shots-mock/` use the rule-based mock model and are labelled as such.
-- **Reviews:** copy review by copy review and the review by Reviewer.
-- **Deploy:** D1, AI Gateway spend limit, Turnstile, then a preview and the owner's approval.
+- **Dense bge-m3 retrieval:** coded, not measured (needs the owner's Cloudflare token).
+- **Deploy:** D1, AI Gateway spend limit, Turnstile and a separate live key, then a preview and the owner's approval.
 
 ## Run
 ```bash
-npm test                         # 32 tests, no network
-npm run dev                      # http://127.0.0.1:8787 (mock model without a key; real model if .env has one)
-npm run eval:rag                 # retrieval ablation; add -- --heldout-v2 for the clean held-out set
-node eval/run-scenarios.mjs --runs 3 --tag mytag   # live scenario suite (about $0.006 per 3 runs)
-npm run spend                    # account spend (never prints the key)
+npm test                                   # 36 tests, no network
+npm run dev                                # http://127.0.0.1:8787 (mock model without a key; real model if .env has one)
+npm run eval:rag -- --heldout-v3           # retrieval on the clean held-out set
+node eval/run-scenarios.mjs --runs 3 --set scenarios-heldout-v3.json --tag mytag   # about $0.006 per run
+node eval/aggregate.mjs                    # every full run of the tuned set, not just the best
+npm run spend                              # account spend (never prints the key)
 ```
 
 ## Layout
 ```text
 src/      clinic facts, KB, normaliser, retriever, dates, sandbox, tools, guards, prompt,
           agent loop, tracing, budget, storage, stats, HTTP app, Worker entry
-eval/     scenarios.json + run-scenarios.mjs, RAG sets + rag-eval.mjs, results/, recorded/
-public/   front end (the front end)
-docs/     ROADMAP, CHANGELOG, UI brief, privacy notice draft
+eval/     scenario sets (tuned + 3 held-out), RAG sets, runners, results/, recorded/
+public/   front end
+docs/     ROADMAP, CHANGELOG, UI brief, privacy notice, screenshots (ui-shots-real; ui-shots-mock is mock-model only)
 ```
