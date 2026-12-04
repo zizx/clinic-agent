@@ -251,3 +251,18 @@
 - **Every full run of the tuned 36-scenario set:** 1286/1296 across 12 suites (`node eval/aggregate.mjs`).
 - `eval/public-results.json` was built from the clean files only, for the results strip. Recorded runs were re-exported from `-v18-scenarios.json` (new name, MT- references).
 - Account spend: about $0.19 of $2.
+
+## 2026-12-04: copy review round 2 (blockers fixed)
+- The trace agent name `ebtisama-assistant` became `mithal-assistant`. The 7 recorded runs were re-recorded (7/7 passed, `eval/results/scenarios-2026-12-04-recorded-r1.json`) and re-exported. `docs/api-examples` were regenerated with the mock model.
+- IP hashes are now purged when their day is over (`day < today`), at most about 27 hours. The privacy notice says "the next day".
+- **Copy changes:**
+  - the Arabic medicine refusal now mentions a dentist;
+  - confirmations show 12-hour times ("2:30 pm" / «2:30 مساءً») to match how the model offers times.
+- **README edits:**
+  - the commit note;
+  - the headline stays 81/90;
+  - the invalid-scenario explanation;
+  - **the full-KB A/B row now shows safety 7/9 with full KB against 9/9 with retrieval** (v3 safety is 12/12);
+  - "separate AI reviewer";
+  - cost per 3-run suite.
+- Still open: i18n.js edits (sent to the front end), and whether projects.bot-matic.com links are acceptable (owner's call).

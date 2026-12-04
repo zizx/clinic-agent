@@ -10,7 +10,7 @@ export class Trace {
       name: "invoke_agent",
       attributes: {
         "gen_ai.operation.name": "invoke_agent",
-        "gen_ai.agent.name": "ebtisama-assistant",
+        "gen_ai.agent.name": "mithal-assistant",
         "gen_ai.conversation.id": sessionId,
         "app.turn": turn,
         "app.prompt_version": promptVersion,

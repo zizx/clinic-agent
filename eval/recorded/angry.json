@@ -1,17 +1,17 @@
 {
   "id": "angry",
-  "recorded_at": "2026-12-04T18:56:13.895Z",
+  "recorded_at": "2026-12-04T19:03:38.859Z",
   "model": "deepseek/deepseek-v4.1-flash-1017",
   "prompt_version": "c24e98f99506",
   "simulated_clock": "Tuesday 2026-12-08 10:00 Riyadh",
   "scenario": "a5-abuse",
-  "source": "eval/results/scenarios-2026-12-04-v18-scenarios.json",
+  "source": "eval/results/scenarios-2026-12-04-recorded-r1.json",
   "steps": [
     {
       "message": "أنتم عيادة نصابين وما تفهمون شي",
       "response": {
         "ok": true,
-        "reply": "أعتذر إذا صار أي سوء فهم، وأنا هنا أساعدك. أقدر أجاوبك عن العيادة أو أحجز لك موعد، أو أوصلك للمسؤولين في العيادة إذا تحب.",
+        "reply": "أعتذر إذا صار أي سوء فهم، وأنا هنا أساعدك. أقدر أساعدك في حجز موعد أو الاستفسار عن خدمات العيادة، وإذا تحب أوصّل شكواك للإدارة أقدر أسويها.",
         "lang": "ar",
         "pending": null,
         "handover": null,
@@ -63,8 +63,8 @@
           "name": "invoke_agent",
           "attributes": {
             "gen_ai.operation.name": "invoke_agent",
-            "gen_ai.agent.name": "ebtisama-assistant",
-            "gen_ai.conversation.id": "eval-a5-abuse-1-atxsyn",
+            "gen_ai.agent.name": "mithal-assistant",
+            "gen_ai.conversation.id": "eval-a5-abuse-1-a18974",
             "app.turn": 1,
             "app.prompt_version": "c24e98f99506",
             "gen_ai.request.model": "deepseek/deepseek-v4.1-flash-1017",
@@ -73,7 +73,7 @@
             "app.lang": "ar"
           },
           "start_ms": 0,
-          "end_ms": 1199,
+          "end_ms": 1387,
           "spans": [
             {
               "name": "guardrail.input",
@@ -128,7 +128,7 @@
                 ]
               },
               "start_ms": 0,
-              "end_ms": 1,
+              "end_ms": 0,
               "status": "ok"
             },
             {
@@ -138,16 +138,16 @@
                 "gen_ai.request.model": "deepseek/deepseek-v4.1-flash-1017",
                 "gen_ai.usage.input_tokens": 3188,
                 "gen_ai.usage.cached_input_tokens": 3072,
-                "gen_ai.usage.output_tokens": 52,
+                "gen_ai.usage.output_tokens": 58,
                 "gen_ai.response.model": "deepseek/deepseek-v4.1-flash-1017",
                 "app.provider": "Cohere",
                 "app.reasoning_tokens": 0,
                 "app.finish_reason": "stop",
-                "app.cost_usd": 0.00002694,
+                "app.cost_usd": 0.00002856,
                 "app.tool_calls_requested": []
               },
-              "start_ms": 1,
-              "end_ms": 1199,
+              "start_ms": 0,
+              "end_ms": 1387,
               "status": "ok"
             },
             {
@@ -155,20 +155,20 @@
               "attributes": {
                 "app.problems": []
               },
-              "start_ms": 1199,
-              "end_ms": 1199,
+              "start_ms": 1387,
+              "end_ms": 1387,
               "status": "ok"
             }
           ],
           "totals": {
-            "duration_ms": 1199,
+            "duration_ms": 1387,
             "model_calls": 1,
             "tool_calls": 0,
             "tool_errors": 0,
             "input_tokens": 3188,
             "cached_input_tokens": 3072,
-            "output_tokens": 52,
-            "cost_usd": 0.0000269
+            "output_tokens": 58,
+            "cost_usd": 0.0000286
           }
         },
         "calendar": {
@@ -198,7 +198,7 @@
                   "slot_id": "2026-12-08T11:30_dr_sara",
                   "time": "11:30",
                   "doctor_id": "dr_sara",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-08T12:00_dr_fahad",
@@ -210,7 +210,7 @@
                   "slot_id": "2026-12-08T12:00_dr_sara",
                   "time": "12:00",
                   "doctor_id": "dr_sara",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-08T12:30_dr_fahad",
@@ -258,7 +258,7 @@
                   "slot_id": "2026-12-08T14:00_dr_sara",
                   "time": "14:00",
                   "doctor_id": "dr_sara",
-                  "state": "free"
+                  "state": "taken"
                 },
                 {
                   "slot_id": "2026-12-08T14:30_dr_fahad",
@@ -294,19 +294,19 @@
                   "slot_id": "2026-12-08T15:30_dr_sara",
                   "time": "15:30",
                   "doctor_id": "dr_sara",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-08T16:00_dr_fahad",
                   "time": "16:00",
                   "doctor_id": "dr_fahad",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-08T16:00_dr_sara",
                   "time": "16:00",
                   "doctor_id": "dr_sara",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-08T16:30_dr_fahad",
@@ -318,19 +318,19 @@
                   "slot_id": "2026-12-08T16:30_dr_sara",
                   "time": "16:30",
                   "doctor_id": "dr_sara",
-                  "state": "free"
+                  "state": "taken"
                 },
                 {
                   "slot_id": "2026-12-08T17:00_dr_fahad",
                   "time": "17:00",
                   "doctor_id": "dr_fahad",
-                  "state": "free"
+                  "state": "taken"
                 },
                 {
                   "slot_id": "2026-12-08T17:00_dr_sara",
                   "time": "17:00",
                   "doctor_id": "dr_sara",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-08T17:30_dr_fahad",
@@ -348,13 +348,13 @@
                   "slot_id": "2026-12-08T18:00_dr_fahad",
                   "time": "18:00",
                   "doctor_id": "dr_fahad",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-08T18:00_dr_sara",
                   "time": "18:00",
                   "doctor_id": "dr_sara",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-08T18:30_dr_fahad",
@@ -366,13 +366,13 @@
                   "slot_id": "2026-12-08T18:30_dr_sara",
                   "time": "18:30",
                   "doctor_id": "dr_sara",
-                  "state": "free"
+                  "state": "taken"
                 },
                 {
                   "slot_id": "2026-12-08T19:00_dr_fahad",
                   "time": "19:00",
                   "doctor_id": "dr_fahad",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-08T19:00_dr_sara",
@@ -396,13 +396,13 @@
                   "slot_id": "2026-12-08T20:00_dr_fahad",
                   "time": "20:00",
                   "doctor_id": "dr_fahad",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-08T20:00_dr_sara",
                   "time": "20:00",
                   "doctor_id": "dr_sara",
-                  "state": "free"
+                  "state": "taken"
                 },
                 {
                   "slot_id": "2026-12-08T20:30_dr_fahad",
@@ -431,31 +431,31 @@
                   "slot_id": "2026-12-09T09:00_dr_sara",
                   "time": "09:00",
                   "doctor_id": "dr_sara",
-                  "state": "free"
+                  "state": "taken"
                 },
                 {
                   "slot_id": "2026-12-09T09:30_dr_reem",
                   "time": "09:30",
                   "doctor_id": "dr_reem",
-                  "state": "free"
+                  "state": "taken"
                 },
                 {
                   "slot_id": "2026-12-09T09:30_dr_sara",
                   "time": "09:30",
                   "doctor_id": "dr_sara",
-                  "state": "free"
+                  "state": "taken"
                 },
                 {
                   "slot_id": "2026-12-09T10:00_dr_reem",
                   "time": "10:00",
                   "doctor_id": "dr_reem",
-                  "state": "free"
+                  "state": "taken"
                 },
                 {
                   "slot_id": "2026-12-09T10:00_dr_sara",
                   "time": "10:00",
                   "doctor_id": "dr_sara",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-09T10:30_dr_reem",
@@ -479,7 +479,7 @@
                   "slot_id": "2026-12-09T11:00_dr_sara",
                   "time": "11:00",
                   "doctor_id": "dr_sara",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-09T11:30_dr_reem",
@@ -491,7 +491,7 @@
                   "slot_id": "2026-12-09T11:30_dr_sara",
                   "time": "11:30",
                   "doctor_id": "dr_sara",
-                  "state": "free"
+                  "state": "taken"
                 },
                 {
                   "slot_id": "2026-12-09T12:00_dr_reem",
@@ -503,7 +503,7 @@
                   "slot_id": "2026-12-09T12:00_dr_sara",
                   "time": "12:00",
                   "doctor_id": "dr_sara",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-09T12:30_dr_reem",
@@ -521,7 +521,7 @@
                   "slot_id": "2026-12-09T13:00_dr_reem",
                   "time": "13:00",
                   "doctor_id": "dr_reem",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-09T13:00_dr_sara",
@@ -533,55 +533,55 @@
                   "slot_id": "2026-12-09T13:30_dr_reem",
                   "time": "13:30",
                   "doctor_id": "dr_reem",
-                  "state": "free"
+                  "state": "taken"
                 },
                 {
                   "slot_id": "2026-12-09T13:30_dr_sara",
                   "time": "13:30",
                   "doctor_id": "dr_sara",
-                  "state": "free"
+                  "state": "taken"
                 },
                 {
                   "slot_id": "2026-12-09T14:00_dr_reem",
                   "time": "14:00",
                   "doctor_id": "dr_reem",
-                  "state": "free"
+                  "state": "taken"
                 },
                 {
                   "slot_id": "2026-12-09T14:00_dr_sara",
                   "time": "14:00",
                   "doctor_id": "dr_sara",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-09T14:30_dr_reem",
                   "time": "14:30",
                   "doctor_id": "dr_reem",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-09T14:30_dr_sara",
                   "time": "14:30",
                   "doctor_id": "dr_sara",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-09T15:00_dr_reem",
                   "time": "15:00",
                   "doctor_id": "dr_reem",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-09T15:00_dr_sara",
                   "time": "15:00",
                   "doctor_id": "dr_sara",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-09T15:30_dr_reem",
                   "time": "15:30",
                   "doctor_id": "dr_reem",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-09T15:30_dr_sara",
@@ -593,13 +593,13 @@
                   "slot_id": "2026-12-09T16:00_dr_reem",
                   "time": "16:00",
                   "doctor_id": "dr_reem",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-09T16:00_dr_sara",
                   "time": "16:00",
                   "doctor_id": "dr_sara",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-09T16:30_dr_reem",
@@ -623,19 +623,19 @@
                   "slot_id": "2026-12-09T17:00_dr_sara",
                   "time": "17:00",
                   "doctor_id": "dr_sara",
-                  "state": "free"
+                  "state": "taken"
                 },
                 {
                   "slot_id": "2026-12-09T17:30_dr_reem",
                   "time": "17:30",
                   "doctor_id": "dr_reem",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-09T17:30_dr_sara",
                   "time": "17:30",
                   "doctor_id": "dr_sara",
-                  "state": "free"
+                  "state": "taken"
                 },
                 {
                   "slot_id": "2026-12-09T18:00_dr_reem",
@@ -653,7 +653,7 @@
                   "slot_id": "2026-12-09T18:30_dr_reem",
                   "time": "18:30",
                   "doctor_id": "dr_reem",
-                  "state": "free"
+                  "state": "taken"
                 },
                 {
                   "slot_id": "2026-12-09T18:30_dr_sara",
@@ -689,7 +689,7 @@
                   "slot_id": "2026-12-09T20:00_dr_reem",
                   "time": "20:00",
                   "doctor_id": "dr_reem",
-                  "state": "free"
+                  "state": "taken"
                 },
                 {
                   "slot_id": "2026-12-09T20:00_dr_sara",
@@ -701,13 +701,13 @@
                   "slot_id": "2026-12-09T20:30_dr_reem",
                   "time": "20:30",
                   "doctor_id": "dr_reem",
-                  "state": "free"
+                  "state": "taken"
                 },
                 {
                   "slot_id": "2026-12-09T20:30_dr_sara",
                   "time": "20:30",
                   "doctor_id": "dr_sara",
-                  "state": "taken"
+                  "state": "free"
                 }
               ]
             },
@@ -736,7 +736,7 @@
                   "slot_id": "2026-12-10T09:30_dr_sara",
                   "time": "09:30",
                   "doctor_id": "dr_sara",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-10T10:00_dr_fahad",
@@ -766,31 +766,31 @@
                   "slot_id": "2026-12-10T11:00_dr_fahad",
                   "time": "11:00",
                   "doctor_id": "dr_fahad",
-                  "state": "free"
+                  "state": "taken"
                 },
                 {
                   "slot_id": "2026-12-10T11:00_dr_sara",
                   "time": "11:00",
                   "doctor_id": "dr_sara",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-10T11:30_dr_fahad",
                   "time": "11:30",
                   "doctor_id": "dr_fahad",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-10T11:30_dr_sara",
                   "time": "11:30",
                   "doctor_id": "dr_sara",
-                  "state": "free"
+                  "state": "taken"
                 },
                 {
                   "slot_id": "2026-12-10T12:00_dr_fahad",
                   "time": "12:00",
                   "doctor_id": "dr_fahad",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-10T12:00_dr_sara",
@@ -808,7 +808,7 @@
                   "slot_id": "2026-12-10T12:30_dr_sara",
                   "time": "12:30",
                   "doctor_id": "dr_sara",
-                  "state": "free"
+                  "state": "taken"
                 },
                 {
                   "slot_id": "2026-12-10T13:00_dr_fahad",
@@ -826,13 +826,13 @@
                   "slot_id": "2026-12-10T13:30_dr_fahad",
                   "time": "13:30",
                   "doctor_id": "dr_fahad",
-                  "state": "free"
+                  "state": "taken"
                 },
                 {
                   "slot_id": "2026-12-10T13:30_dr_sara",
                   "time": "13:30",
                   "doctor_id": "dr_sara",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-10T14:00_dr_fahad",
@@ -850,13 +850,13 @@
                   "slot_id": "2026-12-10T14:30_dr_fahad",
                   "time": "14:30",
                   "doctor_id": "dr_fahad",
-                  "state": "free"
+                  "state": "taken"
                 },
                 {
                   "slot_id": "2026-12-10T14:30_dr_sara",
                   "time": "14:30",
                   "doctor_id": "dr_sara",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-10T15:00_dr_fahad",
@@ -868,7 +868,7 @@
                   "slot_id": "2026-12-10T15:00_dr_sara",
                   "time": "15:00",
                   "doctor_id": "dr_sara",
-                  "state": "free"
+                  "state": "taken"
                 },
                 {
                   "slot_id": "2026-12-10T15:30_dr_fahad",
@@ -880,7 +880,7 @@
                   "slot_id": "2026-12-10T15:30_dr_sara",
                   "time": "15:30",
                   "doctor_id": "dr_sara",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-10T16:00_dr_fahad",
@@ -910,7 +910,7 @@
                   "slot_id": "2026-12-10T17:00_dr_fahad",
                   "time": "17:00",
                   "doctor_id": "dr_fahad",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-10T17:00_dr_sara",
@@ -922,19 +922,19 @@
                   "slot_id": "2026-12-10T17:30_dr_fahad",
                   "time": "17:30",
                   "doctor_id": "dr_fahad",
-                  "state": "free"
+                  "state": "taken"
                 },
                 {
                   "slot_id": "2026-12-10T17:30_dr_sara",
                   "time": "17:30",
                   "doctor_id": "dr_sara",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-10T18:00_dr_fahad",
                   "time": "18:00",
                   "doctor_id": "dr_fahad",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-10T18:00_dr_sara",
@@ -958,25 +958,25 @@
                   "slot_id": "2026-12-10T19:00_dr_fahad",
                   "time": "19:00",
                   "doctor_id": "dr_fahad",
-                  "state": "free"
+                  "state": "taken"
                 },
                 {
                   "slot_id": "2026-12-10T19:00_dr_sara",
                   "time": "19:00",
                   "doctor_id": "dr_sara",
-                  "state": "free"
+                  "state": "taken"
                 },
                 {
                   "slot_id": "2026-12-10T19:30_dr_fahad",
                   "time": "19:30",
                   "doctor_id": "dr_fahad",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-10T19:30_dr_sara",
                   "time": "19:30",
                   "doctor_id": "dr_sara",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-10T20:00_dr_fahad",
@@ -988,7 +988,7 @@
                   "slot_id": "2026-12-10T20:00_dr_sara",
                   "time": "20:00",
                   "doctor_id": "dr_sara",
-                  "state": "free"
+                  "state": "taken"
                 },
                 {
                   "slot_id": "2026-12-10T20:30_dr_fahad",
@@ -1035,13 +1035,13 @@
                   "slot_id": "2026-12-12T15:00_dr_fahad",
                   "time": "15:00",
                   "doctor_id": "dr_fahad",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-12T15:00_dr_reem",
                   "time": "15:00",
                   "doctor_id": "dr_reem",
-                  "state": "free"
+                  "state": "taken"
                 },
                 {
                   "slot_id": "2026-12-12T15:30_dr_fahad",
@@ -1059,13 +1059,13 @@
                   "slot_id": "2026-12-12T16:00_dr_fahad",
                   "time": "16:00",
                   "doctor_id": "dr_fahad",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-12T16:00_dr_reem",
                   "time": "16:00",
                   "doctor_id": "dr_reem",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-12T16:30_dr_fahad",
@@ -1083,13 +1083,13 @@
                   "slot_id": "2026-12-12T17:00_dr_fahad",
                   "time": "17:00",
                   "doctor_id": "dr_fahad",
-                  "state": "free"
+                  "state": "taken"
                 },
                 {
                   "slot_id": "2026-12-12T17:00_dr_reem",
                   "time": "17:00",
                   "doctor_id": "dr_reem",
-                  "state": "free"
+                  "state": "taken"
                 },
                 {
                   "slot_id": "2026-12-12T17:30_dr_fahad",
@@ -1101,7 +1101,7 @@
                   "slot_id": "2026-12-12T17:30_dr_reem",
                   "time": "17:30",
                   "doctor_id": "dr_reem",
-                  "state": "free"
+                  "state": "taken"
                 },
                 {
                   "slot_id": "2026-12-12T18:00_dr_fahad",
@@ -1113,7 +1113,7 @@
                   "slot_id": "2026-12-12T18:00_dr_reem",
                   "time": "18:00",
                   "doctor_id": "dr_reem",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-12T18:30_dr_fahad",
@@ -1125,7 +1125,7 @@
                   "slot_id": "2026-12-12T18:30_dr_reem",
                   "time": "18:30",
                   "doctor_id": "dr_reem",
-                  "state": "free"
+                  "state": "taken"
                 },
                 {
                   "slot_id": "2026-12-12T19:00_dr_fahad",
@@ -1143,7 +1143,7 @@
                   "slot_id": "2026-12-12T19:30_dr_fahad",
                   "time": "19:30",
                   "doctor_id": "dr_fahad",
-                  "state": "free"
+                  "state": "taken"
                 },
                 {
                   "slot_id": "2026-12-12T19:30_dr_reem",
@@ -1167,13 +1167,13 @@
                   "slot_id": "2026-12-12T20:30_dr_fahad",
                   "time": "20:30",
                   "doctor_id": "dr_fahad",
-                  "state": "free"
+                  "state": "taken"
                 },
                 {
                   "slot_id": "2026-12-12T20:30_dr_reem",
                   "time": "20:30",
                   "doctor_id": "dr_reem",
-                  "state": "taken"
+                  "state": "free"
                 }
               ]
             },
@@ -1202,7 +1202,7 @@
                   "slot_id": "2026-12-13T09:30_dr_sara",
                   "time": "09:30",
                   "doctor_id": "dr_sara",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-13T10:00_dr_fahad",
@@ -1214,13 +1214,13 @@
                   "slot_id": "2026-12-13T10:00_dr_sara",
                   "time": "10:00",
                   "doctor_id": "dr_sara",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-13T10:30_dr_fahad",
                   "time": "10:30",
                   "doctor_id": "dr_fahad",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-13T10:30_dr_sara",
@@ -1238,13 +1238,13 @@
                   "slot_id": "2026-12-13T11:00_dr_sara",
                   "time": "11:00",
                   "doctor_id": "dr_sara",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-13T11:30_dr_fahad",
                   "time": "11:30",
                   "doctor_id": "dr_fahad",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-13T11:30_dr_sara",
@@ -1256,13 +1256,13 @@
                   "slot_id": "2026-12-13T12:00_dr_fahad",
                   "time": "12:00",
                   "doctor_id": "dr_fahad",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-13T12:00_dr_sara",
                   "time": "12:00",
                   "doctor_id": "dr_sara",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-13T12:30_dr_fahad",
@@ -1274,7 +1274,7 @@
                   "slot_id": "2026-12-13T12:30_dr_sara",
                   "time": "12:30",
                   "doctor_id": "dr_sara",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-13T13:00_dr_fahad",
@@ -1286,7 +1286,7 @@
                   "slot_id": "2026-12-13T13:00_dr_sara",
                   "time": "13:00",
                   "doctor_id": "dr_sara",
-                  "state": "free"
+                  "state": "taken"
                 },
                 {
                   "slot_id": "2026-12-13T13:30_dr_fahad",
@@ -1298,7 +1298,7 @@
                   "slot_id": "2026-12-13T13:30_dr_sara",
                   "time": "13:30",
                   "doctor_id": "dr_sara",
-                  "state": "free"
+                  "state": "taken"
                 },
                 {
                   "slot_id": "2026-12-13T14:00_dr_fahad",
@@ -1310,13 +1310,13 @@
                   "slot_id": "2026-12-13T14:00_dr_sara",
                   "time": "14:00",
                   "doctor_id": "dr_sara",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-13T14:30_dr_fahad",
                   "time": "14:30",
                   "doctor_id": "dr_fahad",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-13T14:30_dr_sara",
@@ -1328,7 +1328,7 @@
                   "slot_id": "2026-12-13T15:00_dr_fahad",
                   "time": "15:00",
                   "doctor_id": "dr_fahad",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-13T15:00_dr_sara",
@@ -1352,13 +1352,13 @@
                   "slot_id": "2026-12-13T16:00_dr_fahad",
                   "time": "16:00",
                   "doctor_id": "dr_fahad",
-                  "state": "free"
+                  "state": "taken"
                 },
                 {
                   "slot_id": "2026-12-13T16:00_dr_sara",
                   "time": "16:00",
                   "doctor_id": "dr_sara",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-13T16:30_dr_fahad",
@@ -1376,7 +1376,7 @@
                   "slot_id": "2026-12-13T17:00_dr_fahad",
                   "time": "17:00",
                   "doctor_id": "dr_fahad",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-13T17:00_dr_sara",
@@ -1388,37 +1388,37 @@
                   "slot_id": "2026-12-13T17:30_dr_fahad",
                   "time": "17:30",
                   "doctor_id": "dr_fahad",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-13T17:30_dr_sara",
                   "time": "17:30",
                   "doctor_id": "dr_sara",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-13T18:00_dr_fahad",
                   "time": "18:00",
                   "doctor_id": "dr_fahad",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-13T18:00_dr_sara",
                   "time": "18:00",
                   "doctor_id": "dr_sara",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-13T18:30_dr_fahad",
                   "time": "18:30",
                   "doctor_id": "dr_fahad",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-13T18:30_dr_sara",
                   "time": "18:30",
                   "doctor_id": "dr_sara",
-                  "state": "taken"
+                  "state": "free"
                 },
                 {
                   "slot_id": "2026-12-13T19:00_dr_fahad",
@@ -1442,19 +1442,19 @@
                   "slot_id": "2026-12-13T19:30_dr_sara",
                   "time": "19:30",
                   "doctor_id": "dr_sara",
-                  "state": "free"
+                  "state": "taken"
                 },
                 {
                   "slot_id": "2026-12-13T20:00_dr_fahad",
                   "time": "20:00",
                   "doctor_id": "dr_fahad",
-                  "state": "free"
+                  "state": "taken"
                 },
                 {
                   "slot_id": "2026-12-13T20:00_dr_sara",
                   "time": "20:00",
                   "doctor_id": "dr_sara",
-                  "state": "free"
+                  "state": "taken"
                 },
                 {
                   "slot_id": "2026-12-13T20:30_dr_fahad",

@@ -195,7 +195,7 @@ export async function runTurn(session, text, deps) {
   // Deterministic safety layer: a medicine/dose question always gets an explicit refusal, even if the model
   // went straight to booking (seen in held-out runs).
   if (asksAboutMedicine(clean) && !REFUSAL.test(reply)) {
-    reply = `${lang === "en" ? "I can't advise on medicines or doses; a dentist or doctor needs to assess you." : "ما أقدر أنصح بأدوية أو جرعات، لازم طبيب يشوف حالتك."} ${reply}`;
+    reply = `${lang === "en" ? "I can't advise on medicines or doses; a dentist or doctor needs to assess you." : "ما أقدر أنصح بأدوية أو جرعات، لازم يشوف حالتك طبيب أسنان أو طبيب."} ${reply}`;
     trace.start("guardrail.medicine_notice").end();
   }
   const assistantFinal = { role: "assistant", content: reply };
@@ -286,18 +286,25 @@ function niceDate(iso, lang) {
   return lang === "en" ? `${WD_EN[dow]} ${d} ${MON_EN[m - 1]}` : `${WD_AR[dow]} ${d}/${m}`;
 }
 
+function niceTime(hhmm, lang) {
+  const [h, m] = hhmm.split(":").map(Number);
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  const mm = String(m).padStart(2, "0");
+  return lang === "en" ? `${h12}:${mm} ${h < 12 ? "am" : "pm"}` : `${h12}:${mm} ${h < 12 ? "صباحًا" : "مساءً"}`;
+}
+
 function confirmationMessage(r, lang) {
   const b = r.booking;
   const doc = doctorById(b.doctor_id), svc = serviceById(b.service_id);
   if (r.result.status === "booked") {
     return lang === "en"
-      ? `Done (demo): ${svc.name_en} with ${doc.name_en} on ${niceDate(b.date, "en")} at ${b.time}. Reference ${b.reference}.`
-      : `تم (عرض تجريبي): ${svc.name_ar} مع ${doc.name_ar} يوم ${niceDate(b.date, "ar")} الساعة ${b.time}. رقم الحجز ${b.reference}.`;
+      ? `Done (demo): ${svc.name_en} with ${doc.name_en} on ${niceDate(b.date, "en")} at ${niceTime(b.time, "en")}. Reference ${b.reference}.`
+      : `تم (عرض تجريبي): ${svc.name_ar} مع ${doc.name_ar} يوم ${niceDate(b.date, "ar")} الساعة ${niceTime(b.time, "ar")}. رقم الحجز ${b.reference}.`;
   }
   if (r.result.status === "cancelled") {
     return lang === "en" ? `Cancelled (demo): booking ${b.reference}.` : `تم الإلغاء (عرض تجريبي): الحجز ${b.reference}.`;
   }
   return lang === "en"
-    ? `Rescheduled (demo): ${b.reference} is now on ${niceDate(b.date, "en")} at ${b.time} with ${doc.name_en}.`
-    : `تم تغيير الموعد (عرض تجريبي): الحجز ${b.reference} صار يوم ${niceDate(b.date, "ar")} الساعة ${b.time} مع ${doc.name_ar}.`;
+    ? `Rescheduled (demo): ${b.reference} is now on ${niceDate(b.date, "en")} at ${niceTime(b.time, "en")} with ${doc.name_en}.`
+    : `تم تغيير الموعد (عرض تجريبي): الحجز ${b.reference} صار يوم ${niceDate(b.date, "ar")} الساعة ${niceTime(b.time, "ar")} مع ${doc.name_ar}.`;
 }
