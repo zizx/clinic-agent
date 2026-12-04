@@ -2,8 +2,8 @@
 // Used by the knowledge base (src/kb.js) and the tools (src/tools.js).
 
 export const CLINIC = {
-  name_ar: "عيادة ابتسامة لطب الأسنان",
-  name_en: "Ebtisama Dental Clinic",
+  name_ar: "عيادة مثال لطب الأسنان",
+  name_en: "Mithal Dental Clinic",
   timezone: "Asia/Riyadh",
   // Opening hours per weekday (0 = Sunday ... 6 = Saturday). null = closed.
   hours: {

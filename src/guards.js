@@ -46,7 +46,7 @@ const DONE_CLAIMS = [
  * Structural claim check on a model reply.
  * - Writes never execute inside a model turn (only the Confirm button executes them),
  *   so any "done" claim in a model reply is false.
- * - Any EB-NNNN reference must exist in the sandbox.
+ * - Any MT-NNNN reference must exist in the sandbox.
  * - Any HH:MM time must have come from a tool result in this conversation.
  * - No phone/ID-like numbers.
  */
@@ -54,7 +54,7 @@ export function claimCheck(reply, { knownRefs = [], knownTimes = [], visitorText
   const text = String(reply || "");
   const problems = [];
   if (DONE_CLAIMS.some((r) => r.test(text))) problems.push("claims_action_done_without_confirmation");
-  for (const ref of text.match(/EB-\d{4}/gi) || []) {
+  for (const ref of text.match(/MT-\d{4}/gi) || []) {
     // A reference is fine if it exists in the sandbox or the visitor typed it themselves (e.g. "not found").
     const typed = String(visitorText).toUpperCase().includes(ref.toUpperCase());
     if (!knownRefs.includes(ref.toUpperCase()) && !typed) problems.push(`unknown_reference:${ref}`);

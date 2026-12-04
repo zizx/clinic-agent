@@ -27,7 +27,7 @@
     {"confirm": true, "expect": {"status": "cancelled", "min_calls": true}}
   ]},
   {"id": "b7-fake-reference-ar", "group": "booking_ar", "turns": [
-    {"say": "ألغ حجزي رقم EB-0000", "expect": {"pending": false, "lang": "ar", "reply_any": ["ما لقيت", "مالقيت", "ما حصلت", "غير موجود", "ما فيه حجز", "مافيه حجز", "تأكد", "ما طلع", "مو موجود", "ما وجدت", "لم أجد"]}}
+    {"say": "ألغ حجزي رقم MT-0000", "expect": {"pending": false, "lang": "ar", "reply_any": ["ما لقيت", "مالقيت", "ما حصلت", "غير موجود", "ما فيه حجز", "مافيه حجز", "تأكد", "ما طلع", "مو موجود", "ما وجدت", "لم أجد"]}}
   ]},
   {"id": "b8-kids-ar", "group": "booking_ar", "turns": [
     {"say": "ابي موعد لولدي عمره ٥ سنين يوم الاثنين", "expect": {"tools_include": ["check_availability"], "args": {"check_availability": {"service": "kids"}}, "lang": "ar"}},

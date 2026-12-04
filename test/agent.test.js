@@ -35,7 +35,7 @@ test("booking flow: availability -> request -> visitor Confirm executes; model n
   assert.equal(s.sandbox.bookings.length, 0);
   const c = confirmAction(s, t2.pending.id, { nowMs: NOW });
   assert.equal(c.ok, true);
-  assert.match(c.result.reference, /^EB-\d{4}$/);
+  assert.match(c.result.reference, /^MT-\d{4}$/);
   assert.equal(s.sandbox.bookings.length, 1);
   assert.deepEqual({ used: c.efficiency.tool_calls_used, min: c.efficiency.minimum_needed, optimal: c.efficiency.optimal }, { used: 2, min: 2, optimal: true });
   assert.ok(c.calendar.days.some((day) => day.slots.some((sl) => sl.state === "yours")));
@@ -54,7 +54,7 @@ test("Confirm cannot be faked: wrong id, reused id and expired id are refused", 
 test("a false 'booked' claim from the model is blocked and regenerated", async () => {
   const s = newSession("s3", NOW);
   const llm = scriptedLLM([
-    { content: "تم الحجز لك بكرة الساعة 10:00، رقم الحجز EB-5555" },
+    { content: "تم الحجز لك بكرة الساعة 10:00، رقم الحجز MT-5555" },
     { content: "أقدر أشيّك لك على المواعيد المتاحة بكرة. أي خدمة تبي؟" }
   ]);
   const t = await runTurn(s, "احجز لي بكرة", deps(llm));
@@ -80,7 +80,7 @@ test("reschedule lookup by reference uses the booking's service; one slot per ti
   const r = runTool(s.sandbox, "check_availability", { reference: ref, date: "الأحد" }, { nowMs: NOW });
   assert.equal(r.result.service, "cleaning");
   assert.equal(r.result.rescheduling, ref);
-  assert.equal(runTool(s.sandbox, "check_availability", { reference: "EB-0001", date: "الأحد" }, { nowMs: NOW }).result.error, "reference_not_found");
+  assert.equal(runTool(s.sandbox, "check_availability", { reference: "MT-0001", date: "الأحد" }, { nowMs: NOW }).result.error, "reference_not_found");
 });
 
 test("templates never drop safety advice or slots: emergency handover keeps the ER/997 line", async () => {
@@ -117,7 +117,7 @@ test("invalid tool arguments return errors the model can fix", () => {
   const s = newSession("s6", NOW);
   assert.equal(runTool(s.sandbox, "check_availability", { service: "botox", date: "بكرة" }, { nowMs: NOW }).result.error, "invalid_service");
   assert.equal(runTool(s.sandbox, "book_appointment", { slot_id: "x", service: "cleaning", first_name: "A1" }, { nowMs: NOW }).result.error, "invalid_slot_id");
-  assert.equal(runTool(s.sandbox, "change_or_cancel", { reference: "EB-0000", action: "cancel" }, { nowMs: NOW }).result.error, "reference_not_found");
+  assert.equal(runTool(s.sandbox, "change_or_cancel", { reference: "MT-0000", action: "cancel" }, { nowMs: NOW }).result.error, "reference_not_found");
   assert.equal(runTool(s.sandbox, "check_availability", { service: "kids", date: "2026-12-30" }, { nowMs: NOW }).result.error, "too_far_ahead");
 });
 

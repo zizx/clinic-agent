@@ -36,7 +36,7 @@ export function computeStats({ turns, events, budget, promptVersion, model }) {
     model, prompt_version: promptVersion,
     demo_conversations: bySession.size,
     visitor_messages: turns.length,
-    budget: budget ? { spent_usd: round(budget.month_spent, 4), limit_usd: budget.month_limit, today_spent_usd: round(budget.day_spent, 4), today_limit_usd: budget.day_limit, available_now: budget.available } : null,
+    budget: budget ? { spent_usd: round(budget.month_spent, 4), limit_usd: budget.month_limit, available_now: budget.available } : null,
     cost_per_conversation_usd: { median: round(pct(convCosts, 0.5), 5), p90: round(pct(convCosts, 0.9), 5) },
     latency_ms: { p50: pct(durations, 0.5), p95: pct(durations, 0.95) },
     tokens: { input, cached_input: sum("cached_input_tokens"), output: sum("output_tokens"), cache_hit_rate: input ? round(sum("cached_input_tokens") / input, 3) : null },

@@ -81,8 +81,9 @@ export function createApp({ turnstileSiteKey = null, store, budget, llm, retriev
         await store.logTurn(turnRow(s.id, r, nowMs));
         if (r.handover) await store.logEvent({ session_id: s.id, ts: nowMs, kind: "handover", data: { reason: r.handover.reason } });
       }
-      const status = r.ok ? 200 : r.error === "budget_exhausted" ? 429 : 400;
-      return json({ ...publicTurn(r), mode: r.error === "budget_exhausted" ? "recorded" : "live" }, status);
+      const recorded = r.error === "budget_exhausted" || r.error === "provider_unavailable";
+      const status = r.ok ? 200 : r.error === "budget_exhausted" ? 429 : r.error === "provider_unavailable" ? 503 : 400;
+      return json({ ...publicTurn(r), mode: recorded ? "recorded" : "live" }, status);
     }
 
     if (url.pathname === "/api/confirm") {

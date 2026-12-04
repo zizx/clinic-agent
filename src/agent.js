@@ -85,7 +85,7 @@ export async function runTurn(session, text, deps) {
   let messages = messagesFor(session, userMsg, ctx);
   let reply = null, pending = null, handover = null, blocked = [], modelCalls = 0;
   const seenCalls = new Set();
-  let duplicates = 0, toolErrors = 0;
+  let duplicates = 0, toolErrors = 0, providerError = null;
 
   while (modelCalls < LIMITS.maxModelCallsPerTurn) {
     if (!reserved && !(await deps.budget.canSpend(nowMs))) break;
@@ -98,6 +98,7 @@ export async function runTurn(session, text, deps) {
     } catch (e) {
       await deps.budget.record(0, nowMs);
       c.end({ "error.type": e.message }, "error");
+      providerError = e.message;
       break;
     }
     const cost = callCost(res.usage, deps.price);
@@ -157,6 +158,11 @@ export async function runTurn(session, text, deps) {
     messages.push({ role: "system", content: `Your last reply was blocked (${check.problems.join(", ") || "empty"}). Rewrite it: never say an action is done (the visitor must press Confirm), use only references and times from tool results, no phone or ID numbers.` });
   }
 
+  // Provider down, out of credit or model retired: no half-answer; the page switches to recorded runs.
+  if (!reply && providerError && !pending && !handover) {
+    const summary = trace.finish({ "app.outcome": "provider_unavailable" });
+    return { ok: false, error: "provider_unavailable", trace: summary };
+  }
   if (!reply) reply = safeFallback(lang);
   const assistantFinal = { role: "assistant", content: reply };
   turnMsgs.push(assistantFinal);

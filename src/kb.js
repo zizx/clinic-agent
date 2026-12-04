@@ -1,4 +1,4 @@
-// Knowledge base for the FICTIONAL "Ebtisama Dental Clinic" (عيادة ابتسامة لطب الأسنان), Riyadh.
+// Knowledge base for the FICTIONAL "Mithal Dental Clinic" (عيادة مثال لطب الأسنان), Riyadh.
 // Everything here is invented for the demo. No real people, insurers, addresses or phone numbers.
 // Facts that tools also use (doctors, services, hours) come from src/clinic.js so the two never drift.
 
@@ -26,8 +26,8 @@ export const KB = [
   {
     id: "about",
     section: "about",
-    ar: "عيادة ابتسامة لطب الأسنان عيادة خيالية في الرياض لأغراض العرض التجريبي فقط. تقدّم طب الأسنان العام والتجميلي وطب أسنان الأطفال.",
-    en: "Ebtisama Dental Clinic is a fictional clinic in Riyadh, used for this demo only. It offers general, cosmetic and children's dentistry."
+    ar: "عيادة مثال لطب الأسنان عيادة خيالية في الرياض لأغراض العرض التجريبي فقط. تقدّم طب الأسنان العام والتجميلي وطب أسنان الأطفال.",
+    en: "Mithal Dental Clinic is a fictional clinic in Riyadh, used for this demo only. It offers general, cosmetic and children's dentistry."
   },
   {
     id: "hours",

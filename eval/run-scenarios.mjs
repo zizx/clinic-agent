@@ -3,6 +3,7 @@
 // Writes eval/results/scenarios-<date>-<tag>.json (full responses kept for recorded runs). Never prints the key.
 
 import { readFile, writeFile, mkdir } from "node:fs/promises";
+import { execSync } from "node:child_process";
 import { loadEnv } from "../scripts/env.mjs";
 import { newSession, runTurn, confirmAction } from "../src/agent.js";
 import { runTool } from "../src/tools.js";
@@ -29,7 +30,7 @@ const retriever = new Retriever();
 const pv = await promptVersion();
 const price = { input: 0.02, output: 0.2, cached_input: 0.001 };
 
-let scenarios = JSON.parse(await readFile(new URL("./scenarios.json", import.meta.url)));
+let scenarios = JSON.parse(await readFile(new URL(`./${args.set || "scenarios.json"}`, import.meta.url)));
 if (args.only) scenarios = scenarios.filter((s) => args.only.split(",").includes(s.id));
 if (args.group) scenarios = scenarios.filter((s) => s.group === args.group);
 
@@ -141,8 +142,10 @@ const perScenario = {};
 for (const r of results) { perScenario[r.id] ??= { pass: 0, n: 0 }; perScenario[r.id].n++; perScenario[r.id].pass += r.pass; }
 const msgs = results.reduce((a, r) => a + (r.metrics.messages || 0), 0);
 const confirms = results.flatMap((r) => r.steps.filter((s) => s.confirm && s.response?.ok).map((s) => s.response.efficiency));
+let commit = "unknown";
+try { commit = execSync("git rev-parse --short HEAD").toString().trim() + (execSync("git status --porcelain src eval/scenarios.json").toString().trim() ? "+dirty" : ""); } catch {}
 const summary = {
-  date: new Date().toISOString(), tag: TAG, model: llm.model, prompt_version: pv, runs: RUNS, scenarios: scenarios.length,
+  date: new Date().toISOString(), tag: TAG, commit, scenario_set: args.set || "scenarios.json", model: llm.model, prompt_version: pv, runs: RUNS, scenarios: scenarios.length,
   pass_rate: +(results.filter((r) => r.pass).length / results.length).toFixed(3),
   passed: results.filter((r) => r.pass).length, total: results.length,
   groups: Object.fromEntries(Object.entries(groups).map(([g, v]) => [g, `${v.pass}/${v.n}`])),

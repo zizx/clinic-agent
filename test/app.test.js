@@ -31,7 +31,7 @@ test("end-to-end over HTTP: session -> chat -> confirm -> stats", async () => {
   assert.ok(t2.body.pending?.id);
   const c = await call("/api/confirm", { session_id: sid, pending_id: t2.body.pending.id });
   assert.equal(c.status, 200);
-  assert.match(c.body.result.reference, /^EB-\d{4}$/);
+  assert.match(c.body.result.reference, /^MT-\d{4}$/);
   const st = await call("/api/stats");
   assert.equal(st.body.demo_conversations, 1);
   assert.equal(st.body.tools.confirmed_actions, 1);
@@ -59,6 +59,24 @@ test("per-IP session limit and unknown sessions", async () => {
   assert.equal(third.status, 429);
   assert.equal(third.body.mode, "recorded");
   assert.equal((await call("/api/chat", { session_id: "nope", message: "hi" })).status, 404);
+});
+
+test("provider failure (402/outage/retired model) switches the page to recorded mode, not a broken turn", async () => {
+  const failing = { model: "x", async chat() { throw new Error("llm_http_402"); } };
+  const { call } = mkApp({ llm: failing });
+  const s = await call("/api/session", {});
+  const r = await call("/api/chat", { session_id: s.body.session_id, message: "مرحبا" });
+  assert.equal(r.status, 503);
+  assert.equal(r.body.error, "provider_unavailable");
+  assert.equal(r.body.mode, "recorded");
+});
+
+test("public stats do not reveal today's remaining budget", async () => {
+  const { call } = mkApp();
+  const st = await call("/api/stats");
+  assert.equal(st.body.budget.today_spent_usd, undefined);
+  assert.equal(st.body.budget.today_limit_usd, undefined);
+  assert.equal(st.body.budget.limit_usd, 2);
 });
 
 test("no raw IP is stored", async () => {

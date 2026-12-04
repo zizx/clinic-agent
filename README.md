@@ -1,6 +1,6 @@
 # clinic-agent: Arabic/English customer-service agent demo
 
-**Status: working demo, run locally only. Not deployed.** It answers for **"Ebtisama"** (عيادة ابتسامة), a **fictional** dental clinic in Riyadh. It has no customers or users; every number below comes from scripted test runs ("demo conversations").
+**Status: working demo, run locally only. Not deployed.** It answers for **"Mithal"** (عيادة مثال), a **fictional** dental clinic in Riyadh. It has no customers or users; every number below comes from scripted test runs ("demo conversations").
 
 Build method: the owner specifies, reviews and tests; AI coding agents write the code.
 

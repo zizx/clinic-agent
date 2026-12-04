@@ -490,60 +490,80 @@ function startOver() {
 }
 
 /* ---------------- recorded runs ---------------- */
+// Files: public/clinic-agent/recorded/<id>.json (copied from eval/recorded by docs/sync_recorded.py)
+// {id, recorded_at, model, prompt_version, simulated_clock, steps:[{message, response} | {confirm:true, response}]}
 async function openRecorded(id) {
   const b = T.breaks[id];
+  let liveText = b.prompt;
   const player = h("div.player",
     h("div.reel", { "aria-hidden": "true" }, h("i"), h("i"), h("i"), h("i")),
-    h("p", T.recordedPending));
-  const dlg = h("dialog.sheet", { "aria-labelledby": "rec-title" },
+    h("p", T.recordedLoading));
+  const promptBox = h("div.prompt", h("small", T.recordedPrompt), h("div", { dir: "auto" }, b.prompt));
+  const dlg = h("dialog.sheet.rec", { "aria-labelledby": "rec-title" },
     h("div.sh-head", h("div.eyebrow", T.recorded), h("h3", { id: "rec-title" }, b.label)),
-    h("div.sh-body", player, h("div.prompt", h("small", T.recordedPrompt), h("div", { dir: "auto" }, b.prompt))),
+    h("div.sh-body", player, promptBox),
     h("div.sh-foot",
       h("button.btn.ghost", { type: "button", onclick: () => dlg.close() }, T.close),
       h("button.btn.primary", {
         type: "button", disabled: !!S.block || busy,
-        onclick: () => { dlg.close(); selectTab("chat"); send(b.prompt); },
+        onclick: () => { dlg.close(); selectTab("chat"); send(liveText); },
       }, T.runLive)));
   dlg.addEventListener("close", () => dlg.remove());
   dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
   document.body.append(dlg);
   dlg.showModal();
 
-  // Recorded runs: public/clinic-agent/recorded/<id>.json =
-  // {id, recorded_at, model, prompt_version, steps:[{message, response} | {confirm:true, response}]}
+  let run = null;
   try {
-    const res = await fetch(`../recorded/${id}.json`, { headers: { accept: "application/json" } });
-    if (!res.ok) return;
-    const run = await res.json();
-    if (!Array.isArray(run?.steps) || !run.steps.length) return;
-    player.classList.add("has-run");
-    player.replaceChildren(
-      h("p.rec-meta", T.recordedMeta(run.recorded_at ? dayParts(String(run.recorded_at).slice(0, 10), lang).full : "–", run.model || "–", run.prompt_version)),
-      h("div.rec-steps", run.steps.flatMap((st) => recordedStep(st))));
-  } catch { /* keep placeholder */ }
+    const res = await fetch(`../recorded/${encodeURIComponent(id)}.json`, { headers: { accept: "application/json" } });
+    if (res.ok) run = await res.json();
+  } catch { /* fall through to placeholder */ }
+  if (!Array.isArray(run?.steps) || !run.steps.length) {
+    player.replaceChildren(h("div.reel", { "aria-hidden": "true" }, h("i"), h("i"), h("i"), h("i")), h("p", T.recordedPending));
+    return;
+  }
+  // "Run it live" repeats exactly the recorded first message, so live and recorded are the same test.
+  const first = run.steps.find((s) => s.message);
+  if (first) { liveText = first.message; promptBox.remove(); }
+  const date = run.recorded_at ? new Intl.DateTimeFormat(lang === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB",
+    { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Riyadh" }).format(new Date(run.recorded_at)) : "–";
+  player.classList.add("has-run");
+  player.replaceChildren(
+    h("p.rec-meta", T.recordedMeta(date, run.model || "–", clockLabel(run.simulated_clock))),
+    h("div.rec-steps", run.steps.flatMap((st, k) => recordedStep(st, k, id))));
 }
 
-function recordedStep(st) {
+// "Tuesday 2026-12-08 10:00 Riyadh" -> "Tue 8 Dec 10:00" / «الثلاثاء 8 ديسمبر 10:00»
+function clockLabel(s) {
+  const m = /(\d{4}-\d{2}-\d{2})\D+(\d{1,2}:\d{2})/.exec(String(s || ""));
+  if (!m) return s || "";
+  const d = new Date(m[1] + "T12:00:00Z");
+  const fmt = new Intl.DateTimeFormat(lang === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB",
+    { weekday: lang === "ar" ? "long" : "short", day: "numeric", month: "short", timeZone: "UTC" });
+  return `${fmt.format(d).replace(/[,،]/g, "")} ${m[2]}`;
+}
+
+function recordedStep(st, k, id) {
   const r = st.response || {};
   const out = [];
   if (st.confirm) {
     out.push(h("div.rec-event", icon.check(), T.recConfirmPressed));
     if (r.message) out.push(h("div.msg.bot", h("div.bubble", { dir: "auto" }, rich(r.message))));
     if (r.efficiency) out.push(h("div.rec-line", effBadge(r.efficiency)));
+    out.push(h("div.rec-line", h("span.rec-tot", T.confirmEvent, " · ", ltr("$0"), " · ", T.confirmEventNote)));
     return out;
   }
   if (st.message) out.push(h("div.msg.me", h("div.bubble", { dir: "auto" }, rich(st.message))));
   if (r.reply) out.push(h("div.msg.bot", h("div.bubble", { dir: "auto" }, rich(r.reply))));
   if (r.pending) out.push(h("div.rec-event", icon.shield(), T.confirmEyebrow));
   if (r.handover) out.push(h("div.rec-event", T.staffEyebrow, ": ", T.staffReason[r.handover.reason] || r.handover.reason));
-  const tot = r.trace?.totals;
-  const blocked = r.trace?.attributes?.["app.blocked"] || [];
-  const inj = r.trace?.spans?.find((s) => s.name === "guardrail.input")?.attributes?.["app.injection_suspected"];
-  if (tot) out.push(h("div.rec-line",
-    h("span.rec-tot", T.tTools, " ", ltr(int(tot.tool_calls)), " · ", T.tModel, " ", ltr(int(tot.model_calls)), " · ", ltr(usd(tot.cost_usd)), " · ", ltr(ms(tot.duration_ms))),
-    inj ? h("span.rec-flag", T.gInjection) : null,
-    blocked.map((b) => h("span.rec-flag.bad", T.blocked, ": ", ltr(b, "mono")))));
   if (!r.ok && r.error) out.push(h("div.rec-line", ltr(r.error, "mono")));
+  if (r.trace) {
+    // The same trace card as the live panel, collapsed: waterfall, retrieval scores, guardrails, tokens, cost.
+    const card = turnCard({ n: k + 1, uid: `rec-${id}-${k}`, said: st.message, trace: r.trace, retrieval: r.retrieval }, false);
+    card.classList.add("rec-card");
+    out.push(card);
+  }
   return out;
 }
 
@@ -678,7 +698,7 @@ function addTrace(t) {
   flagTab("trace");
 }
 
-const spanKind = (n) => (n.startsWith("guardrail") ? "guard" : n === "retrieve" ? "retrieve" : n === "chat" ? "chat" : n === "execute_tool" ? "tool" : "guard");
+const spanKind = (n) => (n.startsWith("guardrail") ? "guard" : n === "retrieve" ? "retrieve" : n === "chat" ? "chat" : n === "execute_tool" ? "tool" : n === "template_reply" ? "fixed" : "guard");
 
 function turnCard(t, open) {
   const tr = t.trace || {};
@@ -723,18 +743,20 @@ function turnCard(t, open) {
     let meta = "";
     if (s.name === "execute_tool") meta = a["gen_ai.tool.name"];
     else if (s.name === "chat") meta = `${usd(a["app.cost_usd"])}`;
-    else if (s.name === "retrieve") meta = a["app.gate"] === "pass" ? "pass" : "no match";
-    else if (s.name === "guardrail.input" && a["app.injection_suspected"]) meta = "injection flagged";
-    else if (s.name === "guardrail.input" && a["app.redactions"]) meta = `${a["app.redactions"]} redacted`;
-    else meta = s.status === "ok" ? "ok" : s.status;
+    else if (s.name === "template_reply") meta = T.wm.noModel;
+    else if (s.name === "retrieve") meta = a["app.gate"] === "pass" ? T.wm.pass : T.wm.noMatch;
+    else if (s.name === "guardrail.input" && a["app.injection_suspected"]) meta = T.wm.injection;
+    else if (s.name === "guardrail.input" && a["app.redactions"]) meta = T.wm.redacted(a["app.redactions"]);
+    else meta = s.status === "ok" ? T.wm.ok : s.status;
     const left = ((s.start_ms || 0) / total) * 100;
     const width = (((s.end_ms || 0) - (s.start_ms || 0)) / total) * 100;
-    const detail = h("div.wf-detail", { hidden: true, id: `sd-${t.n}-${i}` }, spanDetail(s));
+    const did = `sd-${t.uid || t.n}-${i}`;
+    const detail = h("div.wf-detail", { hidden: true, id: did }, spanDetail(s));
     const row = h("button.wf-row", {
-      type: "button", "aria-expanded": "false", "aria-controls": `sd-${t.n}-${i}`,
+      type: "button", "aria-expanded": "false", "aria-controls": did,
       onclick: () => { const o = row.getAttribute("aria-expanded") === "true"; row.setAttribute("aria-expanded", String(!o)); detail.hidden = o; },
     },
-      h("span.wf-label", h(`span.k.k-${k}`), h("span.n", T.span[s.name] || s.name), h("span.wm", ltr(meta || ""))),
+      h("span.wf-label", h(`span.k.k-${k}`), h("span.n", T.span[s.name] || s.name), h("span.wm", s.name === "execute_tool" || s.name === "chat" ? ltr(meta || "") : meta)),
       h("span.wf-track", h(`span.wf-bar.k-${k}${s.status !== "ok" ? ".bad" : ""}`, {
         style: { insetInlineStart: left + "%", width: `max(4px, ${width}%)`, animationDelay: (reducedMotion() ? 0 : i * 40) + "ms" },
       })),
@@ -779,6 +801,10 @@ function spanDetail(s) {
     kv("redactions", ltr(String(a["app.redactions"] ?? 0), "mono"));
     kv("injection_suspected", ltr(String(!!a["app.injection_suspected"]), "mono"));
     kv("lang_detected", ltr(String(a["app.lang_detected"] || ""), "mono"));
+  } else if (s.name === "template_reply") {
+    kv(T.tModel, ltr("0", "mono"));
+    kv(T.tCost, ltr("$0", "mono"));
+    if (a["app.reason"]) kv(T.fixedReason, T.fixedReasons[a["app.reason"]] || ltr(a["app.reason"], "mono"));
   } else if (s.name === "guardrail.claim_check") {
     const p = a["app.problems"] || [];
     kv("problems", p.length ? h("span.status-bad", ltr(p.join(", "), "mono")) : ltr("[]", "mono"));

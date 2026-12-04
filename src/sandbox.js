@@ -78,7 +78,7 @@ export function isSlotFree(sb, id, nowMs = Date.now()) {
 export function newReference(sb) {
   sb.ref_counter += 1;
   const n = (hashStr(`${sb.seed}:${sb.ref_counter}`) % 9000) + 1000;
-  return `EB-${n}`;
+  return `MT-${n}`;
 }
 
 /** Calendar view for the UI: next N open days, compact. */

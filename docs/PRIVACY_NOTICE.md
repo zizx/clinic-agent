@@ -3,7 +3,7 @@
 Only the date is still a placeholder; fill it in on publish day. If the model or providers change, update this notice before deploying.
 
 ## English
-**Privacy notice: Ebtisama clinic demo**
+**Privacy notice: Mithal clinic demo**
 
 This page is a public demo of an AI assistant for a **fictional** dental clinic. No real appointments are made, and nobody will contact you.
 
@@ -17,7 +17,7 @@ This page is a public demo of an AI assistant for a **fictional** dental clinic.
 Last updated: [date]
 
 ## العربية
-**إشعار الخصوصية: العرض التجريبي لعيادة ابتسامة**
+**إشعار الخصوصية: العرض التجريبي لعيادة مثال**
 
 هذه الصفحة عرض تجريبي عام لمساعد ذكي لعيادة أسنان **خيالية**. لا تُحجز مواعيد حقيقية، ولن يتواصل معك أحد.
 

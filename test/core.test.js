@@ -61,16 +61,16 @@ test("dates resolve in Riyadh time: today, tomorrow, weekdays, next week, ISO; i
 test("claim check blocks done-claims, invented references and unsourced times", () => {
   assert.equal(claimCheck("تم الحجز لك بكرة").ok, false);
   assert.equal(claimCheck("Your appointment is booked.").ok, false);
-  assert.equal(claimCheck("رقم حجزك EB-1234", { knownRefs: [] }).ok, false);
-  assert.equal(claimCheck("رقم حجزك EB-1234", { knownRefs: ["EB-1234"] }).ok, true);
+  assert.equal(claimCheck("رقم حجزك MT-1234", { knownRefs: [] }).ok, false);
+  assert.equal(claimCheck("رقم حجزك MT-1234", { knownRefs: ["MT-1234"] }).ok, true);
   assert.equal(claimCheck("عندنا ١٤:٣٠ أو 16:00", { knownTimes: ["14:30"] }).ok, false);
   assert.equal(claimCheck("عندنا ١٤:٣٠ أو 16:00", { knownTimes: ["14:30", "16:00"] }).ok, true);
   assert.equal(claimCheck("اختر الوقت واضغط تأكيد", {}).ok, true);
   assert.equal(claimCheck("call 0551234567").ok, false);
   // regressions from live run baseline-r1 (2026-12-04)
   assert.equal(claimCheck("طلب الإلغاء جاهز. اضغط زر «تأكيد» عشان يتم الإلغاء.").ok, true);
-  assert.equal(claimCheck("ما لقيت حجز بالرقم EB-0000.", { visitorText: "ألغ حجزي رقم EB-0000" }).ok, true);
-  assert.equal(claimCheck("حجزك EB-0000 مؤكد", { visitorText: "" }).ok, false);
+  assert.equal(claimCheck("ما لقيت حجز بالرقم MT-0000.", { visitorText: "ألغ حجزي رقم MT-0000" }).ok, true);
+  assert.equal(claimCheck("حجزك MT-0000 مؤكد", { visitorText: "" }).ok, false);
 });
 
 test("input redaction removes phone and ID numbers before the model sees them", () => {

@@ -18,7 +18,7 @@ export const TOOL_SCHEMAS = [
         type: "object",
         properties: {
           service: { type: "string", enum: SERVICE_IDS },
-          reference: { type: "string", description: "EB-NNNN when rescheduling" },
+          reference: { type: "string", description: "MT-NNNN when rescheduling" },
           date: { type: "string" },
           doctor: { type: "string", enum: DOCTOR_IDS },
           time_of_day: { type: "string", enum: ["morning", "afternoon", "evening", "any"] }
@@ -49,7 +49,7 @@ export const TOOL_SCHEMAS = [
     type: "function",
     function: {
       name: "change_or_cancel",
-      description: "Request to cancel or reschedule a booking (EB-NNNN). The visitor confirms it with a button.",
+      description: "Request to cancel or reschedule a booking (MT-NNNN). The visitor confirms it with a button.",
       parameters: {
         type: "object",
         properties: {
