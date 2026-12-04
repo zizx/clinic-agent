@@ -247,13 +247,22 @@ function rich(text) {
   return out;
 }
 
+// 12-hour times, matching the agent's confirmation text ("2:30 pm" / «2:30 مساءً»).
+function timeLabel(hhmm) {
+  const m = /^(\d{1,2}):(\d{2})$/.exec(String(hhmm || ""));
+  if (!m) return ltr(hhmm || "", "num");
+  const hr = +m[1], h12 = hr % 12 === 0 ? 12 : hr % 12;
+  const clock = `${h12}:${m[2]}`;
+  return lang === "ar" ? [ltr(clock, "num"), " ", hr < 12 ? "صباحًا" : "مساءً"] : ltr(`${clock} ${hr < 12 ? "am" : "pm"}`, "num");
+}
+
 const cardDoctor = (c) => (lang === "ar" ? c.doctor_ar : c.doctor_en) || "";
 const dateLabel = (iso) => (iso ? dayParts(iso, lang).full : "");
 
 function slotFacts(s, strike) {
   if (!s) return [];
   const cls = strike ? "dd.strike" : "dd";
-  return [h("dt", T.fDate), h(cls, dateLabel(s.date)), h("dt", T.fTime), h(cls, ltr(s.time, "num")), h("dt", T.fDoctor), h(cls, cardDoctor(s))];
+  return [h("dt", T.fDate), h(cls, dateLabel(s.date)), h("dt", T.fTime), h(cls, timeLabel(s.time)), h("dt", T.fDoctor), h(cls, cardDoctor(s))];
 }
 
 function confirmCard(it) {
@@ -264,13 +273,13 @@ function confirmCard(it) {
     facts = [
       h("dt", T.fService), h("dd.big", lang === "ar" ? c.service_ar : c.service_en),
       h("dt", T.fDate), h("dd", dateLabel(c.date)),
-      h("dt", T.fTime), h("dd", ltr(c.time, "num")),
+      h("dt", T.fTime), h("dd", timeLabel(c.time)),
       h("dt", T.fDoctor), h("dd", cardDoctor(c)),
       h("dt", T.fName), h("dd", { dir: "auto" }, c.first_name),
     ];
   } else {
     facts = [h("dt", T.fRef), h("dd", h("span.ref", ltr(c.reference))), ...slotFacts(c.from, kind === "reschedule")];
-    if (kind === "reschedule" && c.to) facts.push(h("dt", T.fTo), h("dd.big", dateLabel(c.to.date), " · ", ltr(c.to.time, "num"),
+    if (kind === "reschedule" && c.to) facts.push(h("dt", T.fTo), h("dd.big", dateLabel(c.to.date), " · ", timeLabel(c.to.time),
       cardDoctor(c.to) && cardDoctor(c.to) !== cardDoctor(c.from || {}) ? [h("br"), h("span.to-doc", cardDoctor(c.to))] : null));
   }
   const status = it.status || "open";
@@ -664,7 +673,7 @@ function renderCalendar() {
   body.append(h("div.bookings", h("h3", T.bookings), bk.length
     ? h("ul", bk.map((b) => h(`li${b.status === "cancelled" ? ".cancelled" : ""}`,
         h("span.ref", ltr(b.reference)),
-        h("span", h("span", docFull(b.doctor_id)), h("br"), h("span.when", dateLabel(b.date), " · ", ltr(b.time, "num"))))))
+        h("span", h("span", docFull(b.doctor_id)), h("br"), h("span.when", dateLabel(b.date), " · ", timeLabel(b.time))))))
     : h("p.none", T.noBookings)));
 }
 
@@ -724,6 +733,17 @@ async function loadExample(box) {
 // method_url, failure_note {en, ar}.
 const PROOF_URL = "https://projects.bot-matic.com/clinic-agent/";
 const arrow = () => h("span.arr", { "aria-hidden": "true" }, lang === "ar" ? " ←" : " →");
+// Keep quoted English phrases ("is booked") whole and left-to-right inside Arabic text from data files.
+function isoQuotes(text) {
+  const out = [];
+  let last = 0;
+  for (const m of String(text).matchAll(/"[^"\n]*[A-Za-z][^"\n]*"/g)) {
+    out.push(text.slice(last, m.index), h("bdi", { dir: "ltr" }, m[0]));
+    last = m.index + m[0].length;
+  }
+  out.push(String(text).slice(last));
+  return out;
+}
 function resultsStrip() {
   const res = h("p.res", h("span.res-label", T.resultsLabel), h("span.res-pending", T.resPending));
   const credit = h("p.credit", T.credit, " · ", h("a", { href: PROOF_URL, rel: "noopener" }, T.creditLink, arrow()));
@@ -746,7 +766,7 @@ function resultsStrip() {
       const note = d.failure_note?.[lang] || (failed > 0 ? T.resWhyFailed(failed) : null);
       const score = typeof d.heldout_retrieval === "number" ? d.heldout_retrieval : d.heldout_retrieval?.score;
       panel.replaceChildren(
-        note ? h("p", h("b", T.resWhyTitle(failed)), " ", note) : null,
+        note ? h("p", h("b", T.resWhyTitle(failed)), " ", isoQuotes(note)) : null,
         Number.isFinite(score) ? h("p", T.resRetrievalNote(score.toFixed(3))) : null,
         h("p", h("a", { href: d.method_url || PROOF_URL, rel: "noopener" }, T.resFullMethod, arrow())));
       const how = h("button.res-how", { type: "button", "aria-expanded": "false", "aria-controls": "res-panel" }, T.resHow, chev());

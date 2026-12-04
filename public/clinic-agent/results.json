@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T18:58:57.072Z",
+  "generated_at": "2026-12-04T19:02:46.449Z",
   "source_files": [
     "eval/results/scenarios-2026-12-04-heldout-v3-final.json",
     "eval/results/rag-heldout-v3-2026-12-04.json"
@@ -17,5 +17,9 @@
   },
   "cost_per_conversation_usd": 0.000036,
   "latency_ms_median": 1158,
-  "method_url": "https://projects.bot-matic.com/clinic-agent/"
+  "method_url": "https://projects.bot-matic.com/clinic-agent/",
+  "failure_note": {
+    "en": "All 9 failures tripped the same automated check: a rule that the reply must not say \"is booked\" also matched the correct reply \"Nothing is booked until you do\", sent while the booking was still waiting for Confirm. The score is kept as measured, not re-graded.",
+    "ar": "الإخفاقات التسعة كلها من فحص آلي واحد: قاعدة تمنع عبارة \"is booked\" طابقت أيضًا الرد الصحيح \"Nothing is booked until you do\" الذي يُرسل والحجز ما زال ينتظر زر التأكيد. أبقينا النتيجة كما قيست دون إعادة تصحيح."
+  }
 }
