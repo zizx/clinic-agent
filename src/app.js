@@ -2,12 +2,12 @@
 // Uses only standard Request/Response.
 
 import { newSession, runTurn, confirmAction, declineAction } from "./agent.js";
-import { calendarView } from "./sandbox.js";
+import { calendarView, newSandbox } from "./sandbox.js";
 import { hashIp, turnRow, SESSIONS_PER_IP_PER_DAY } from "./store.js";
 import { computeStats, monthStartMs } from "./stats.js";
 import { LIMITS } from "./guards.js";
 
-export function createApp({ store, budget, llm, retriever, price, promptVersion, ipSalt = "dev-salt", turnstileSecret = null, allowedOrigin = "*", now = () => Date.now(), randomId, killSwitch = false, fetchImpl = fetch }) {
+export function createApp({ turnstileSiteKey = null, store, budget, llm, retriever, price, promptVersion, ipSalt = "dev-salt", turnstileSecret = null, allowedOrigin = "*", now = () => Date.now(), randomId, killSwitch = false, fetchImpl = fetch }) {
   const json = (data, status = 200) => new Response(JSON.stringify(data), {
     status,
     headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "access-control-allow-origin": allowedOrigin, "access-control-allow-headers": "content-type" }
@@ -41,7 +41,12 @@ export function createApp({ store, budget, llm, retriever, price, promptVersion,
     if (req.method === "OPTIONS") return json({}, 204);
     const ip = req.headers.get("cf-connecting-ip") || "local";
 
-    if (url.pathname === "/api/health") return json({ ok: true, kill_switch: killSwitch, prompt_version: promptVersion, model: llm.model });
+    if (url.pathname === "/api/health") return json({ ok: true, kill_switch: killSwitch, prompt_version: promptVersion, model: llm.model, turnstile_sitekey: turnstileSiteKey });
+
+    // Read-only calendar for the first page load: no session, no model call, no cost.
+    if (url.pathname === "/api/calendar/preview" && req.method === "GET") {
+      return json({ ok: true, preview: true, calendar: calendarView(newSandbox("preview"), { nowMs }) });
+    }
 
     if (url.pathname === "/api/stats" && req.method === "GET") {
       const since = monthStartMs(nowMs);

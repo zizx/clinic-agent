@@ -42,7 +42,7 @@ http.createServer(async (req, res) => {
       res.writeHead(r.status, Object.fromEntries(r.headers)); res.end(Buffer.from(await r.arrayBuffer()));
       return;
     }
-    let p = normalize(join(PUBLIC, url.pathname === "/" ? "index.html" : url.pathname));
+    let p = normalize(join(PUBLIC, url.pathname.endsWith("/") ? `${url.pathname}index.html` : url.pathname));
     if (!p.startsWith(PUBLIC)) { res.writeHead(403); res.end(); return; }
     const data = await readFile(p);
     res.writeHead(200, { "content-type": TYPES[extname(p)] || "application/octet-stream" }); res.end(data);

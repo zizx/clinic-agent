@@ -41,6 +41,16 @@ test("end-to-end over HTTP: session -> chat -> confirm -> stats", async () => {
   assert.equal(store.turns.length, 2);
 });
 
+test("calendar preview needs no session, costs nothing and includes doctor names", async () => {
+  const { call, store } = mkApp();
+  const r = await call("/api/calendar/preview");
+  assert.equal(r.status, 200);
+  assert.ok(r.body.calendar.days.length >= 1);
+  assert.deepEqual(r.body.calendar.doctors.map((d) => d.id), ["dr_sara", "dr_fahad", "dr_reem"]);
+  assert.equal(store.sessions.size, 0);
+  assert.equal(store.ipDay.size, 0);
+});
+
 test("per-IP session limit and unknown sessions", async () => {
   const { call } = mkApp();
   assert.equal((await call("/api/session", {}, "9.9.9.9")).status, 200);

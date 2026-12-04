@@ -44,6 +44,7 @@ export default {
       ...deps,
       ipSalt: env.IP_SALT || "unset",
       turnstileSecret: env.TURNSTILE_SECRET || null,
+      turnstileSiteKey: env.TURNSTILE_SITEKEY || null,
       allowedOrigin: env.ALLOWED_ORIGIN || url.origin,
       killSwitch: env.KILL_SWITCH === "1"
     });

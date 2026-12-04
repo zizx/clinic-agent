@@ -91,5 +91,9 @@ export function calendarView(sb, { days = 5, nowMs = Date.now() } = {}) {
     const slots = slotsForDate(sb, d, { nowMs });
     out.push({ date: d, slots: slots.map(({ slot_id, time, doctor_id, state }) => ({ slot_id, time, doctor_id, state })) });
   }
-  return { days: out, bookings: sb.bookings.map((b) => ({ ...b })) };
+  return {
+    days: out,
+    bookings: sb.bookings.map((b) => ({ ...b })),
+    doctors: CLINIC.doctors.map(({ id, name_ar, name_en, title_ar, title_en }) => ({ id, name_ar, name_en, title_ar, title_en }))
+  };
 }
