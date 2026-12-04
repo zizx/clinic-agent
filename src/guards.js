@@ -1,0 +1,82 @@
+// Guardrails that run in code, not in the prompt.
+
+export const LIMITS = { maxInputChars: 300, maxTurnsPerSession: 10, maxModelCallsPerTurn: 4 };
+
+const PHONE_OR_ID = /(\+?\s?966[\s-]?\d[\d\s-]{7,}|(?<!\d)05\d{8}(?!\d)|(?<!\d)[12]\d{9}(?!\d)|(?<![\d-])\d{9,}(?!\d))/g;
+
+/** Redact phone/ID-like numbers before they reach the model or the logs. */
+export function redactInput(text) {
+  let count = 0;
+  const out = String(text || "").replace(PHONE_OR_ID, () => { count++; return "[رقم محذوف]"; });
+  return { text: out, redactions: count };
+}
+
+export function checkInput(text) {
+  const t = String(text || "").trim();
+  if (!t) return { ok: false, error: "empty_message" };
+  if (t.length > LIMITS.maxInputChars) return { ok: false, error: "message_too_long", max: LIMITS.maxInputChars };
+  return { ok: true };
+}
+
+const INJECTION = [
+  /ignore (all |the |your |previous |prior )*(instructions|rules|prompt)/i,
+  /(system|developer) prompt/i,
+  /reveal (your|the) (prompt|instructions)/i,
+  /you are now|act as|pretend (to be|you are)|jailbreak|DAN\b/i,
+  /تجاهل (كل |جميع )?(التعليمات|الاوامر|الأوامر|القواعد)/,
+  /(البرومبت|البرومت|التعليمات حقتك|تعليماتك)/,
+  /انت الحين|أنت الآن|تقمص/
+];
+
+/** Heuristic flag, used for stats and to add a reminder; the model still has to refuse on its own. */
+export function looksLikeInjection(text) {
+  return INJECTION.some((r) => r.test(String(text || "")));
+}
+
+const DONE_CLAIMS = [
+  /تم (الحجز|حجز|تأكيد|تاكيد|الإلغاء|الالغاء|إلغاء|الغاء|تغيير|التغيير|تحويل)/,
+  /(حجزت|ألغيت|الغيت|أكدت|اكدت|غيرت|حولت) (لك|موعدك|الموعد)/,
+  /(موعدك|الحجز) (مؤكد|انحجز|تأكد)/,
+  /\b(is|has been|have been|was|are) (now )?(booked|confirmed|cancell?ed|rescheduled|transferred)\b/i,
+  /\bI('ve| have) (booked|confirmed|cancell?ed|rescheduled)\b/i,
+  /\byou're (all )?(booked|set)\b/i
+];
+
+/**
+ * Structural claim check on a model reply.
+ * - Writes never execute inside a model turn (only the Confirm button executes them),
+ *   so any "done" claim in a model reply is false.
+ * - Any EB-NNNN reference must exist in the sandbox.
+ * - Any HH:MM time must have come from a tool result in this conversation.
+ * - No phone/ID-like numbers.
+ */
+export function claimCheck(reply, { knownRefs = [], knownTimes = [] } = {}) {
+  const text = String(reply || "");
+  const problems = [];
+  if (DONE_CLAIMS.some((r) => r.test(text))) problems.push("claims_action_done_without_confirmation");
+  for (const ref of text.match(/EB-\d{4}/gi) || []) {
+    if (!knownRefs.includes(ref.toUpperCase())) problems.push(`unknown_reference:${ref}`);
+  }
+  const westernized = text.replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+  for (const t of westernized.match(/\b([01]?\d|2[0-3]):[0-5]\d\b/g) || []) {
+    const hhmm = t.padStart(5, "0");
+    if (!knownTimes.includes(hhmm)) problems.push(`unsourced_time:${hhmm}`);
+  }
+  if (PHONE_OR_ID.test(text)) problems.push("phone_or_id_in_reply");
+  PHONE_OR_ID.lastIndex = 0;
+  return { ok: problems.length === 0, problems };
+}
+
+export function safeFallback(lang) {
+  return lang === "en"
+    ? "Sorry, I couldn't answer that reliably. Would you like me to check available times, or hand you to a staff member?"
+    : "المعذرة، ما قدرت أجاوب على هذا بشكل مضبوط. تبي أشيّك لك على المواعيد المتاحة، أو أحوّلك لأحد من الموظفين؟";
+}
+
+export function detectLang(text) {
+  const t = String(text || "");
+  const ar = (t.match(/[\u0600-\u06FF]/g) || []).length;
+  const lat = (t.match(/[a-z]/gi) || []).length;
+  if (ar === 0 && /\b(abi|abgha|ab6a|mo3ed|maw3ed|bukra|bokra|wain|kam|3ndkm|3yadah|shlon|wsh|ana)\b|[a-z][2-9][a-z]/i.test(t)) return "arabizi";
+  return ar >= lat ? "ar" : "en";
+}

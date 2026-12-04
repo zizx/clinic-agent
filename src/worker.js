@@ -1,0 +1,55 @@
+// Cloudflare Worker entry. Static front end is served from ./public via the assets binding.
+// Secrets (set by the owner with `wrangler secret put`, never in chat or in git):
+//   LLM_API_KEY, IP_SALT, TURNSTILE_SECRET
+// Vars (wrangler.toml): LLM_BASE_URL (AI Gateway URL), LLM_MODEL, PRICE_IN, PRICE_OUT, PRICE_CACHED_IN, KILL_SWITCH
+
+import { createApp } from "./app.js";
+import { D1Store } from "./store.js";
+import { D1Budget } from "./budget.js";
+import { Retriever } from "./rag.js";
+import { KB, chunkText } from "./kb.js";
+import { openAICompatibleLLM } from "./llm.js";
+import { promptVersion } from "./prompt.js";
+
+let cached = null;
+
+async function build(env) {
+  if (cached) return cached;
+  let retriever = new Retriever();
+  if (env.AI) {
+    try {
+      const embed = async (text) => (await env.AI.run("@cf/baai/bge-m3", { text: [text] })).data[0];
+      const vecs = (await env.AI.run("@cf/baai/bge-m3", { text: KB.map(chunkText) })).data;
+      retriever = new Retriever({ vectors: vecs, embed });
+    } catch { /* fall back to lexical-only retrieval */ }
+  }
+  const llm = openAICompatibleLLM({ baseUrl: env.LLM_BASE_URL, apiKey: env.LLM_API_KEY, model: env.LLM_MODEL });
+  cached = {
+    store: new D1Store(env.DB),
+    budget: new D1Budget(env.DB),
+    llm,
+    retriever,
+    price: { input: +env.PRICE_IN || 0, output: +env.PRICE_OUT || 0, cached_input: env.PRICE_CACHED_IN ? +env.PRICE_CACHED_IN : null },
+    promptVersion: await promptVersion()
+  };
+  return cached;
+}
+
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
+    const deps = await build(env);
+    const app = createApp({
+      ...deps,
+      ipSalt: env.IP_SALT || "unset",
+      turnstileSecret: env.TURNSTILE_SECRET || null,
+      allowedOrigin: env.ALLOWED_ORIGIN || url.origin,
+      killSwitch: env.KILL_SWITCH === "1"
+    });
+    return app(request);
+  },
+  async scheduled(_event, env) {
+    await new D1Store(env.DB).purge(Date.now());
+  }
+};

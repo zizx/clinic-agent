@@ -1,0 +1,13 @@
+{
+  "name": "clinic-agent",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Demo: Arabic/English customer-service agent for a fictional Riyadh dental clinic. Tools run server-side; every turn is traced.",
+  "scripts": {
+    "test": "node --test test/",
+    "dev": "node scripts/dev-server.mjs",
+    "eval:rag": "node eval/rag-eval.mjs"
+  },
+  "engines": { "node": ">=22" }
+}

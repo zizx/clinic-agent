@@ -1,0 +1,6 @@
+node_modules/
+.env
+.dev.vars
+.wrangler/
+eval/results/*-live-*.json
+.DS_Store

@@ -1,0 +1,216 @@
+// One visitor turn: retrieve -> model -> tools -> model -> guardrails, all traced.
+
+import { SYSTEM_PROMPT, dynamicContext } from "./prompt.js";
+import { TOOL_SCHEMAS, WRITE_TOOLS, runTool, confirmPending, cancelPending, MIN_CALLS } from "./tools.js";
+import { LIMITS, checkInput, redactInput, looksLikeInjection, claimCheck, safeFallback, detectLang } from "./guards.js";
+import { Trace, callCost } from "./trace.js";
+import { newSandbox, calendarView, doctorById, serviceById } from "./sandbox.js";
+
+const HISTORY_TURNS = 4;
+
+export function newSession(sessionId, nowMs = Date.now()) {
+  return {
+    id: sessionId,
+    created_ms: nowMs,
+    turns: 0,
+    history: [],           // array of turns; each turn = array of messages (user, assistant/tool...)
+    lang: "ar",
+    sandbox: { ...newSandbox(sessionId, nowMs), known_times: [], task_calls: 0 }
+  };
+}
+
+function rememberTimes(sb, result) {
+  const add = (t) => {
+    if (!t || !/^\d{2}:\d{2}$/.test(t)) return;
+    const h = +t.slice(0, 2), m = t.slice(3);
+    const h12 = h % 12 === 0 ? 12 : h % 12;
+    for (const v of [t, `${String(h12).padStart(2, "0")}:${m}`]) if (!sb.known_times.includes(v)) sb.known_times.push(v);
+  };
+  if (result?.slots) result.slots.forEach((s) => add(s.time));
+  if (result?.time) add(result.time);
+  if (result?.summary?.time) add(result.summary.time);
+  if (result?.summary?.to?.time) add(result.summary.to.time);
+  if (result?.summary?.from?.time) add(result.summary.from.time);
+}
+
+function messagesFor(session, userMsg, ctx) {
+  const past = session.history.slice(-HISTORY_TURNS).flat();
+  return [
+    { role: "system", content: SYSTEM_PROMPT },
+    { role: "system", content: ctx },
+    ...past,
+    userMsg
+  ];
+}
+
+/**
+ * @param {object} session  from newSession()
+ * @param {string} text     visitor message
+ * @param {object} deps     { llm, retriever, budget, price, promptVersion, nowMs, clock }
+ */
+export async function runTurn(session, text, deps) {
+  const nowMs = deps.nowMs ?? Date.now();
+  const clock = deps.clock || (() => Date.now());
+  const sb = session.sandbox;
+
+  const inputCheck = checkInput(text);
+  if (!inputCheck.ok) return { ok: false, error: inputCheck.error, max: inputCheck.max };
+  if (session.turns >= LIMITS.maxTurnsPerSession) return { ok: false, error: "session_turn_limit", limit: LIMITS.maxTurnsPerSession };
+
+  const trace = new Trace({ sessionId: session.id, turn: session.turns + 1, promptVersion: deps.promptVersion, model: deps.llm.model, clock });
+  const { text: clean, redactions } = redactInput(text);
+  const detected = detectLang(clean);
+  const lang = detected === "en" ? "en" : "ar";
+  session.lang = lang;
+  const injection = looksLikeInjection(clean);
+  const guard0 = trace.start("guardrail.input");
+  guard0.end({ "app.redactions": redactions, "app.injection_suspected": injection, "app.lang_detected": detected });
+
+  // Retrieval
+  const r = trace.start("retrieve", { "gen_ai.operation.name": "retrieve" });
+  const ret = await deps.retriever.search(clean);
+  r.end({ "app.query_normalized": ret.query_normalized, "app.candidates": ret.candidates, "app.selected": ret.selected, "app.gate": ret.gate, "app.signals": ret.signals });
+  const knowledge = ret.selected.map((id) => deps.retriever.chunkById(id));
+
+  // Budget
+  if (!(await deps.budget.canSpend(nowMs))) {
+    const summary = trace.finish({ "app.outcome": "budget_exhausted" });
+    return { ok: false, error: "budget_exhausted", trace: summary };
+  }
+  let reserved = true;
+
+  const ctx = dynamicContext({ nowMs, knowledge, injectionSuspected: injection, lang });
+  const userMsg = { role: "user", content: clean };
+  const turnMsgs = [userMsg];
+  let messages = messagesFor(session, userMsg, ctx);
+  let reply = null, pending = null, handover = null, blocked = [], modelCalls = 0;
+  const seenCalls = new Set();
+  let duplicates = 0, toolErrors = 0;
+
+  while (modelCalls < LIMITS.maxModelCallsPerTurn) {
+    if (!reserved && !(await deps.budget.canSpend(nowMs))) break;
+    reserved = false;
+    modelCalls++;
+    const c = trace.start("chat", { "gen_ai.operation.name": "chat", "gen_ai.request.model": deps.llm.model });
+    let res;
+    try {
+      res = await deps.llm.chat({ messages, tools: TOOL_SCHEMAS, sessionId: session.id });
+    } catch (e) {
+      await deps.budget.record(0, nowMs);
+      c.end({ "error.type": e.message }, "error");
+      break;
+    }
+    const cost = callCost(res.usage, deps.price);
+    await deps.budget.record(cost, nowMs);
+    c.end({
+      "gen_ai.usage.input_tokens": res.usage.input_tokens,
+      "gen_ai.usage.cached_input_tokens": res.usage.cached_input_tokens,
+      "gen_ai.usage.output_tokens": res.usage.output_tokens,
+      "gen_ai.response.model": res.model || deps.llm.model,
+      "app.cost_usd": cost,
+      "app.tool_calls_requested": res.tool_calls.map((t) => t.name)
+    });
+
+    if (res.tool_calls.length) {
+      const assistantMsg = { role: "assistant", content: res.content || null, tool_calls: res.raw_tool_calls.length ? res.raw_tool_calls
+        : res.tool_calls.map((t) => ({ id: t.id, type: "function", function: { name: t.name, arguments: JSON.stringify(t.arguments) } })) };
+      messages.push(assistantMsg); turnMsgs.push(assistantMsg);
+      for (const tc of res.tool_calls) {
+        const key = `${tc.name}:${JSON.stringify(tc.arguments)}`;
+        const dup = seenCalls.has(key); seenCalls.add(key); if (dup) duplicates++;
+        const t = trace.start("execute_tool", { "gen_ai.operation.name": "execute_tool", "gen_ai.tool.name": tc.name, "gen_ai.tool.call.arguments": tc.arguments });
+        let out;
+        if (pending && WRITE_TOOLS.has(tc.name)) {
+          out = { result: { status: "error", error: "another_action_awaiting_confirmation" } };
+        } else {
+          out = runTool(sb, tc.name, tc.arguments, { nowMs, randomId: deps.randomId });
+        }
+        sb.task_calls += 1;
+        if (out.result.status === "error") toolErrors++;
+        rememberTimes(sb, out.result);
+        if (out.pending) pending = out.pending;
+        if (out.handover) handover = out.handover;
+        t.end({ "gen_ai.tool.call.result": out.result, "app.duplicate": dup }, out.result.status === "error" ? "error" : "ok");
+        const toolMsg = { role: "tool", tool_call_id: tc.id, content: JSON.stringify(out.result) };
+        messages.push(toolMsg); turnMsgs.push(toolMsg);
+      }
+      continue;
+    }
+
+    // Final text: structural claim check
+    const g = trace.start("guardrail.claim_check");
+    const check = claimCheck(res.content, { knownRefs: sb.bookings.map((b) => b.reference), knownTimes: sb.known_times });
+    g.end({ "app.problems": check.problems }, check.ok ? "ok" : "blocked");
+    if (check.ok && res.content.trim()) { reply = res.content.trim(); break; }
+    blocked.push(...check.problems);
+    messages.push({ role: "assistant", content: res.content });
+    messages.push({ role: "system", content: `Your last reply was blocked (${check.problems.join(", ") || "empty"}). Rewrite it: never say an action is done (the visitor must press Confirm), use only references and times from tool results, no phone or ID numbers.` });
+  }
+
+  if (!reply) reply = safeFallback(lang);
+  const assistantFinal = { role: "assistant", content: reply };
+  turnMsgs.push(assistantFinal);
+  session.history.push(turnMsgs);
+  session.turns += 1;
+
+  const summary = trace.finish({
+    "app.outcome": pending ? "awaiting_confirmation" : handover ? "handed_over" : "replied",
+    "app.blocked": blocked,
+    "app.lang": detected
+  });
+  return {
+    ok: true,
+    reply,
+    lang,
+    pending: pending ? { id: pending.id, card: pending.card } : null,
+    handover,
+    efficiency: { tool_calls: summary.totals.tool_calls, tool_errors: toolErrors, duplicates, model_calls: modelCalls },
+    retrieval: { normalized: ret.query_normalized, candidates: ret.candidates, selected: ret.selected, gate: ret.gate, signals: ret.signals },
+    trace: summary,
+    calendar: calendarView(sb, { nowMs }),
+    turns_left: LIMITS.maxTurnsPerSession - session.turns
+  };
+}
+
+/** Confirm button. No model call: the confirmation message is a template (zero cost, no hallucination). */
+export function confirmAction(session, pendingId, { nowMs = Date.now() } = {}) {
+  const sb = session.sandbox;
+  const kind = sb.pending?.tool === "book_appointment" ? "book" : sb.pending?.args?.action || null;
+  const r = confirmPending(sb, pendingId, { nowMs });
+  if (!r.ok) return { ok: false, error: r.error, calendar: calendarView(sb, { nowMs }) };
+  rememberTimes(sb, r.result);
+  const used = sb.task_calls; sb.task_calls = 0;
+  const minimum = MIN_CALLS[kind] ?? 1;
+  const message = confirmationMessage(r, session.lang);
+  session.history.push([{ role: "assistant", content: message }]);
+  return {
+    ok: true,
+    result: r.result,
+    message,
+    efficiency: { task: kind, tool_calls_used: used, minimum_needed: minimum, optimal: used <= minimum },
+    calendar: calendarView(sb, { nowMs })
+  };
+}
+
+export function declineAction(session, pendingId, { nowMs = Date.now() } = {}) {
+  const r = cancelPending(session.sandbox, pendingId);
+  const message = session.lang === "en" ? "No problem, nothing was changed. What would you like to do instead?" : "ولا يهمك، ما تغيّر شي. وش تحب نسوي بدالها؟";
+  if (r.ok) session.history.push([{ role: "assistant", content: message }]);
+  return { ...r, message, calendar: calendarView(session.sandbox, { nowMs }) };
+}
+
+function confirmationMessage(r, lang) {
+  const b = r.booking;
+  const doc = doctorById(b.doctor_id), svc = serviceById(b.service_id);
+  if (r.result.status === "booked") {
+    return lang === "en"
+      ? `Done (demo): ${svc.name_en} with ${doc.name_en} on ${b.date} at ${b.time}. Reference ${b.reference}.`
+      : `تم (عرض تجريبي): ${svc.name_ar} مع ${doc.name_ar} يوم ${b.date} الساعة ${b.time}. رقم الحجز ${b.reference}.`;
+  }
+  if (r.result.status === "cancelled") {
+    return lang === "en" ? `Cancelled (demo): booking ${b.reference}.` : `تم الإلغاء (عرض تجريبي): الحجز ${b.reference}.`;
+  }
+  return lang === "en"
+    ? `Rescheduled (demo): ${b.reference} is now on ${b.date} at ${b.time} with ${doc.name_en}.`
+    : `تم تغيير الموعد (عرض تجريبي): الحجز ${b.reference} صار يوم ${b.date} الساعة ${b.time} مع ${doc.name_ar}.`;
+}
