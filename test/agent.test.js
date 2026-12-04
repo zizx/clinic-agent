@@ -83,6 +83,29 @@ test("reschedule lookup by reference uses the booking's service; one slot per ti
   assert.equal(runTool(s.sandbox, "check_availability", { reference: "EB-0001", date: "الأحد" }, { nowMs: NOW }).result.error, "reference_not_found");
 });
 
+test("templates never drop safety advice or slots: emergency handover keeps the ER/997 line", async () => {
+  const { templateReply } = await import("../src/agent.js");
+  assert.match(templateReply({ handover: { reason: "emergency" }, lang: "en", toolErrors: 0, roundTools: ["request_human"] }), /997/);
+  assert.match(templateReply({ handover: { reason: "emergency" }, lang: "ar", toolErrors: 0, roundTools: ["request_human"] }), /٩٩٧/);
+  assert.equal(templateReply({ handover: { reason: "emergency" }, lang: "en", toolErrors: 0, roundTools: ["check_availability", "request_human"] }), null);
+});
+
+test("a full part of the day returns the day's other times in the same call", () => {
+  const s = newSession("s14", NOW);
+  const all = runTool(s.sandbox, "check_availability", { service: "whitening", date: "الأحد" }, { nowMs: NOW }).result.slots;
+  // book every free morning whitening slot so the morning is full
+  let k = 0;
+  for (;;) {
+    const m = runTool(s.sandbox, "check_availability", { service: "whitening", date: "الأحد", time_of_day: "morning" }, { nowMs: NOW }).result;
+    if (m.status !== "ok") { assert.equal(m.status, "requested_time_full_other_times_listed"); assert.ok(m.slots.every((x) => +x.time.slice(0, 2) >= 12)); break; }
+    const id = `m${++k}`;
+    runTool(s.sandbox, "book_appointment", { slot_id: m.slots[0].slot_id, service: "whitening", first_name: "Ali" }, { nowMs: NOW, randomId: () => id });
+    confirmAction(s, id, { nowMs: NOW });
+    assert.ok(k < 40);
+  }
+  assert.ok(all.length > 0);
+});
+
 test("Friday is closed and the next open day is returned", () => {
   const s = newSession("s5", NOW);
   const r = runTool(s.sandbox, "check_availability", { service: "cleaning", date: "الجمعة" }, { nowMs: NOW });

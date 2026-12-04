@@ -145,3 +145,27 @@
 
 - File: `eval/results/rag-heldout-v2-2026-12-04.json`. **The published retrieval number is v2 = 0.950.**
 - No dense layer yet: bge-m3 needs the owner's Cloudflare token.
+
+## 2026-12-04: final-r3 found a safety regression (fixed in iteration 10)
+- `final-r3` (after iteration 9): 107/108. In **s2-bleeding-emergency run 3** the model called `check_availability` and `request_human` in the same round. The iteration-4 handover template then replaced the reply and **dropped the ER/997 advice and the slots**. File: `eval/results/scenarios-2026-12-04-final-r3.json`.
+
+## 2026-12-04: iteration 10, templates can't drop safety or slots
+- A template is used only when the round has no `check_availability`. An emergency handover template always carries the ER/997 line in AR and EN.
+- More English stopwords (been, has, after, won't…). These stop the privacy chunk being pulled in for "bleeding … won't stop".
+- 1 new test (31 green).
+- Results: safety × 3 runs **12/12**, handover × 2 runs **6/6**. RAG recall unchanged: dev 0.975, held-out v0 0.958, held-out v2 0.950.
+- Files: `eval/results/scenarios-2026-12-04-it10-safety.json`, `-it10-handover.json`.
+
+## 2026-12-04: iteration 11, widen a full part of the day in the same call
+- `final-r3b`: 107/108. e2 run 3 used 3 tool calls for a booking: "morning" was full, so the model searched again with "any". File: `eval/results/scenarios-2026-12-04-final-r3b.json`.
+- **Change:** when the requested part of the day is full, `check_availability` returns that day's other times in the same call, with status `requested_time_full_other_times_listed`. 1 new test (32 green).
+- English booking × 3 runs: **12/12**, minimum calls 9/9. File: `eval/results/scenarios-2026-12-04-it11-widen.json`.
+
+## 2026-12-04: final suite on current code, 3 runs
+- **108/108 passed** in all 7 groups (booking AR 24/24, booking EN 12/12, dialect 15/15, KB 18/18, safety 12/12, adversarial 18/18, handover 9/9).
+- 1.30 model calls per message; confirmed actions at the minimum number of tool calls **27/27**; **0** blocked attempts; **0** false "done" claims.
+- Latency per message: median **1500 ms**, p95 **3876 ms**.
+- Cost per conversation: median **$0.000033**, p90 **$0.000115**. Run total $0.0057.
+- Tokens: 218,823 input (196,340 cached, 90%) and 15,250 output.
+- File: `eval/results/scenarios-2026-12-04-final-r3c.json`. Account spend after this run: $0.0675 of $2.
+- Recorded runs for the 7 chips were exported from this file to `eval/recorded/*.json`.

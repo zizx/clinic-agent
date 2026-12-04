@@ -121,14 +121,16 @@ export function runTool(sb, name, args, { nowMs = Date.now(), randomId = default
       if (r.date > addDays(today, CLINIC.booking_horizon_days)) return { result: err("too_far_ahead", { max_days: CLINIC.booking_horizon_days }) };
       if (!isOpen(r.date)) return { result: { status: "closed", date: r.date, reason: "clinic_closed_this_day", next_open_date: nextOpenDate(r.date) } };
       const [from, to] = TOD[args.time_of_day || "any"] || TOD.any;
-      const free = slotsForDate(sb, r.date, { serviceId: args.service, doctorId: args.doctor || null, nowMs })
-        .filter((s) => s.state === "free")
-        .filter((s) => { const h = +s.time.slice(0, 2); return h >= from && h < to; });
+      const allFree = slotsForDate(sb, r.date, { serviceId: args.service, doctorId: args.doctor || null, nowMs }).filter((s) => s.state === "free");
+      let free = allFree.filter((s) => { const h = +s.time.slice(0, 2); return h >= from && h < to; });
+      // If the requested part of the day is full, return the rest of that day in the same call (saves a second lookup).
+      const widened = !free.length && allFree.length > 0 && (args.time_of_day || "any") !== "any";
+      if (widened) free = allFree;
       // One slot per time (first doctor), so the visitor picks a time, not a doctor, unless they asked for one.
       const byTime = [];
       for (const s of free) if (!byTime.some((x) => x.time === s.time)) byTime.push(s);
       const slots = byTime.slice(0, 5).map((s) => ({ slot_id: s.slot_id, time: s.time, doctor: doctorById(s.doctor_id).name_en }));
-      const out = { status: slots.length ? "ok" : "no_slots", date: r.date, service: args.service, slots, more_times: Math.max(0, byTime.length - slots.length) };
+      const out = { status: slots.length ? (widened ? "requested_time_full_other_times_listed" : "ok") : "no_slots", date: r.date, service: args.service, slots, more_times: Math.max(0, byTime.length - slots.length) };
       if (booking) out.rescheduling = booking.reference;
       return { result: out };
     }

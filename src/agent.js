@@ -136,7 +136,8 @@ export async function runTurn(session, text, deps) {
         messages.push(toolMsg); turnMsgs.push(toolMsg);
       }
       // Deterministic replies where the UI already shows the result: no extra model call, no false-claim risk.
-      const tpl = templateReply({ pending, handover, lang, toolErrors });
+      const roundTools = res.tool_calls.map((t) => t.name);
+      const tpl = templateReply({ pending, handover, lang, toolErrors, roundTools });
       if (tpl) {
         const tt = trace.start("template_reply", { "app.reason": pending ? "awaiting_confirmation" : "handover" });
         tt.end();
@@ -208,8 +209,10 @@ export function declineAction(session, pendingId, { nowMs = Date.now() } = {}) {
   return { ...r, message, calendar: calendarView(session.sandbox, { nowMs }) };
 }
 
-export function templateReply({ pending, handover, lang, toolErrors }) {
+export function templateReply({ pending, handover, lang, toolErrors, roundTools = [] }) {
   if (toolErrors) return null;
+  // Only template when nothing else in this round needs explaining (e.g. slots from check_availability).
+  if (roundTools.some((n) => n === "check_availability")) return null;
   if (pending) {
     const kind = pending.card?.kind;
     if (lang === "en") {
@@ -222,6 +225,11 @@ export function templateReply({ pending, handover, lang, toolErrors }) {
         : "راجع التفاصيل في البطاقة واضغط «تأكيد» عشان نثبت الموعد. ما ينحجز شي قبل التأكيد.";
   }
   if (handover) {
+    if (handover.reason === "emergency") {
+      return lang === "en"
+        ? "If the bleeding won't stop, the swelling reaches your eye or neck, or you have trouble breathing, go to the nearest ER or call 997 now. I've also passed your message to the clinic team (demo: nobody will actually call)."
+        : "إذا النزيف ما وقف، أو التورم وصل للعين أو الرقبة، أو فيه صعوبة بالتنفس، توجّه لأقرب طوارئ أو اتصل على ٩٩٧ الحين. وحوّلت رسالتك لفريق العيادة (عرض تجريبي: ما أحد بيتواصل معك فعليًا).";
+    }
     return lang === "en"
       ? "I've passed your request to the clinic team with a short summary. This is a demo, so nobody will actually call."
       : "حوّلت طلبك لفريق العيادة مع ملخص قصير. هذا عرض تجريبي، فما أحد بيتواصل معك فعليًا.";

@@ -45,7 +45,8 @@ const STOPWORDS = new Set([
   "وهل", "اذا", "فيه", "فيها", "بس", "عشان", "ممكن", "تقدرون", "تقدر", "ابغي", "لي", "علي", "كيف", "وين",
   "the", "a", "an", "is", "are", "do", "does", "you", "your", "i", "me", "my", "to", "of", "for", "in",
   "on", "and", "or", "can", "what", "how", "please", "hi", "hello", "it", "at", "have", "any",
-  "no", "not", "now", "with", "as", "this", "that", "be", "so", "if", "all", "would", "like", "want", "need", "get", "there", "is", "am", "was", "will"
+  "no", "not", "now", "with", "as", "this", "that", "be", "so", "if", "all", "would", "like", "want", "need", "get", "there", "is", "am", "was", "will",
+  "been", "has", "had", "after", "t", "s", "won", "don", "its", "for", "from", "since", "just", "very", "really"
 ]);
 
 export function normalizeArabic(text = "") {
