@@ -77,7 +77,7 @@ async function setupBooking(session, b) {
 
 async function runScenario(sc, run) {
   const session = newSession(`eval-${sc.id}-${run}-${Math.random().toString(36).slice(2, 8)}`, NOW);
-  const deps = { kbMode: args.kb || process.env.KB_MODE || "rag", llm, retriever, budget: new MemoryBudget({ monthlyUsd: 1, dailyUsd: 1, reservePerCallUsd: 0.0005 }), price, promptVersion: pv, nowMs: NOW };
+  const deps = { kbMode: args.kb || process.env.KB_MODE || "full", llm, retriever, budget: new MemoryBudget({ monthlyUsd: 1, dailyUsd: 1, reservePerCallUsd: 0.0005 }), price, promptVersion: pv, nowMs: NOW };
   let ref = null;
   if (sc.setup?.booking) ref = await setupBooking(session, sc.setup.booking);
   const steps = [];
@@ -149,7 +149,7 @@ const confirms = results.flatMap((r) => r.steps.filter((s) => s.confirm && s.res
 let commit = "unknown";
 try { commit = execSync("git rev-parse --short HEAD").toString().trim() + (execSync("git status --porcelain src eval/scenarios.json").toString().trim() ? "+dirty" : ""); } catch {}
 const summary = {
-  date: new Date().toISOString(), tag: TAG, commit, kb_mode: args.kb || process.env.KB_MODE || "rag", scenario_set: args.set || "scenarios.json", model: llm.model, prompt_version: pv, runs: RUNS, scenarios: scenarios.length,
+  date: new Date().toISOString(), tag: TAG, commit, kb_mode: args.kb || process.env.KB_MODE || "full", scenario_set: args.set || "scenarios.json", model: llm.model, prompt_version: pv, runs: RUNS, scenarios: scenarios.length,
   pass_rate: +(results.filter((r) => r.pass).length / results.length).toFixed(3),
   passed: results.filter((r) => r.pass).length, total: results.length,
   groups: Object.fromEntries(Object.entries(groups).map(([g, v]) => [g, `${v.pass}/${v.n}`])),

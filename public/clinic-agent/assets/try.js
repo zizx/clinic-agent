@@ -139,6 +139,7 @@ function renderWelcome() {
     const w = h("div.welcome",
       h("h2", T.emptyTitle),
       h("p", T.emptyLead),
+      h("p.gate", icon.shield(), h("span", h("b", T.gateBold), " ", T.gateRest)),
       TURNSTILE_SITEKEY ? h("div.turnstile-slot", h("div.label", T.botCheck), h("div", { id: "ts" })) : null,
       h("div.chips", T.starters.map((s) => h("button.chip", { type: "button", onclick: () => send(s) }, s))));
     el.welcome.append(w);
@@ -679,8 +680,9 @@ function buildTrace() {
 function renderTraces() {
   el.turnsBox.replaceChildren();
   if (!S.traces.length) {
-    el.turnsBox.append(h("div.trace-empty", h("p", { style: { margin: 0 } }, T.traceEmpty),
-      h("div.ghost-bars", { "aria-hidden": "true" }, [62, 38, 80, 24, 50].map((w) => h("i", { style: { width: w + "%" } })))));
+    const ex = h("div.example");
+    el.turnsBox.append(h("div.trace-empty", h("p", { style: { margin: 0 } }, T.traceEmpty)), ex);
+    loadExample(ex);
     return;
   }
   const lastTurn = S.traces.map((t) => t.kind).lastIndexOf("turn");
@@ -688,6 +690,26 @@ function renderTraces() {
     const i = S.traces.length - 1 - ri;
     el.turnsBox.append(t.kind === "turn" ? turnCard(t, i === lastTurn) : eventCard(t));
   });
+}
+
+// Before the first live turn, show one real trace from a recorded run, labelled as such.
+let exampleRun = null;
+async function loadExample(box) {
+  const id = lang === "ar" ? "friday" : "arabizi";
+  try {
+    if (exampleRun?.id !== id) {
+      const res = await fetch(`../recorded/${id}.json`, { headers: { accept: "application/json" } });
+      if (!res.ok) return;
+      exampleRun = await res.json();
+    }
+    const st = exampleRun.steps?.find((s) => s.message && s.response?.trace);
+    if (!st || !box.isConnected || S.traces.length) return;
+    const date = new Intl.DateTimeFormat(lang === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB",
+      { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Riyadh" }).format(new Date(exampleRun.recorded_at));
+    const card = turnCard({ n: 1, uid: "example", said: st.message, trace: st.response.trace, retrieval: st.response.retrieval }, true);
+    card.classList.add("example-card");
+    box.replaceChildren(h("p.example-tag", h("span.tag", T.exampleTag), " ", T.exampleMeta(date)), card);
+  } catch { /* the intro line stays on its own */ }
 }
 
 function addTrace(t) {
@@ -742,7 +764,10 @@ function turnCard(t, open) {
     const k = spanKind(s.name);
     const a = s.attributes || {};
     let meta = "";
-    if (s.name === "execute_tool") meta = a["gen_ai.tool.name"];
+    if (s.name === "execute_tool") {
+      meta = a["gen_ai.tool.name"];
+      if (a["gen_ai.tool.call.result"]?.status === "requested_time_full_other_times_listed") meta += " · " + T.wm.fullAlt;
+    }
     else if (s.name === "chat") meta = `${usd(a["app.cost_usd"])}`;
     else if (s.name === "template_reply") meta = T.wm.noModel;
     else if (s.name === "retrieve") meta = a["app.gate"] === "pass" ? T.wm.pass : T.wm.noMatch;
@@ -794,7 +819,10 @@ function spanDetail(s) {
   } else if (s.name === "execute_tool") {
     const res = a["gen_ai.tool.call.result"] || {};
     kv(T.span.execute_tool, ltr(a["gen_ai.tool.name"], "mono"));
-    kv(T.result, h(res.status === "error" ? "span.status-bad" : "span.status-ok", ltr(res.status || s.status, "mono")));
+    const st = res.status || s.status;
+    const stCls = st === "error" ? "span.status-bad" : /^(requested_time_full_other_times_listed|no_slots)$/.test(st) ? "span.status-warn" : "span.status-ok";
+    kv(T.result, h(stCls, T.toolStatus[st] ? [T.toolStatus[st], " ", ltr(st, "mono st-code")] : ltr(st, "mono")));
+    if (res.rescheduling) kv(T.rescheduling, ltr(res.rescheduling, "mono"));
     if (a["app.duplicate"]) kv(T.duplicate, "✓");
     rows.push(h("dt", { style: { gridColumn: "1 / -1" } }, T.args), h("dd", { style: { gridColumn: "1 / -1" } }, h("pre.code", JSON.stringify(a["gen_ai.tool.call.arguments"], null, 2))));
     rows.push(h("dt", { style: { gridColumn: "1 / -1" } }, T.result), h("dd", { style: { gridColumn: "1 / -1" } }, h("pre.code", JSON.stringify(res, null, 2))));

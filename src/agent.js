@@ -80,7 +80,7 @@ export async function runTurn(session, text, deps) {
   }
   let reserved = true;
 
-  const kbMode = deps.kbMode || "rag";
+  const kbMode = deps.kbMode || "full";
   const ctx = dynamicContext({ nowMs, knowledge, injectionSuspected: injection, lang, kbMode });
   const kbMessage = kbMode === "full" ? fullKnowledgeMessage(deps.retriever.chunks) : null;
   const userMsg = { role: "user", content: clean };
