@@ -172,3 +172,53 @@
 
 ## 2026-12-04: intermediate full run (code at iteration 8)
 - 108/108 passed; 1.30 model calls per message; minimum calls 27/27; median latency 1427 ms; median $0.000036 per conversation. File: `eval/results/scenarios-2026-12-04-full-r3-v2.json`. Superseded by `final-r3c`.
+
+## 2026-12-04: external review. Result "won't work as is"; how each point was handled
+- **Major 1, tuned on the test set and cherry-picked:**
+  - Added `eval/aggregate.mjs`, which reports every full-suite run, not the best. Before the fixes below, the tuned set totalled **538/540 across 5 suites**.
+  - Held-out v2 RAG: **0.883 is the clean first measurement**. 0.950 came after a lexicon change and counts as post-tuning.
+  - Commissioned fresh, frozen sets measured once: `scenarios-heldout.json` (24 scenarios) and `rag-heldout-v3.json` (60 questions).
+- **Serious 1, no "wow" on the default path:** sent to the front end (differentiator chips, results strip, credit line).
+- **Serious 2, name collision:** a real «عيادة ابتسامة» exists in Riyadh. The clinic is renamed **"Mithal Dental Clinic | عيادة مثال لطب الأسنان"** («مثال» = "example"); web searches found no clinic with that name. References are now **MT-NNNN**.
+- **Serious 3, fragile cap wiring:** provider failures (402, outage, retired model) now return `provider_unavailable` (HTTP 503, `mode: recorded`), so the page shows recorded runs instead of a broken turn. A separate live key is still needed from the owner.
+- **Minor issues:** result files now record the git commit and `kb_mode`; public stats no longer show today's remaining budget.
+- the copy review's copy fixes are applied. The code was changed so the privacy notice is true:
+  - redaction catches spaced, dashed and Arabic-Indic numbers;
+  - IP hashes are deleted after 1 day;
+  - routing is pinned to 3 providers with no fallbacks.
+
+## 2026-12-04: first clean held-out measurements (frozen sets, measured before any change)
+- **RAG held-out v3 (60 questions):** hybrid lexical recall@2 **0.767**. Raw words scored 0.533 and normalised words 0.700. File: `eval/results/rag-heldout-v3-2026-12-04.json`. **Lexical retrieval generalises poorly to unseen phrasing.**
+- **Held-out scenarios (24 × 3), commit 1b106a5:** **60/72**. File: `eval/results/scenarios-2026-12-04-heldout-r3.json`.
+  - 3 failures came from a harness check that looked only at the model's arguments, not the tool's effective arguments: a reschedule via reference resolves the service server-side. With the check corrected, the same design scores **63/72** (`-heldout-r3-rag.json`).
+  - The remaining 9 failures were all retrieval misses (Egyptian-style hours question, Hijazi price, instalments).
+
+## 2026-12-04: iteration 12, A/B of retrieval vs the full KB in a cached system message
+- The KB is small (25 sections, 6,270 characters). `kbMode=full` puts all of it in a second **static** system message, which is identical for every visitor and so cached. Retrieval still runs, but only to highlight the matched sections in the trace panel.
+- **A/B on the held-out scenarios, 3 runs each, measured once:**
+
+  | Mode | Pass | Median cost per conversation | Median latency |
+  |---|---|---|---|
+  | rag | 63/72 | $0.000034 | 1503 ms |
+  | full | **70/72** | $0.000046 | 1677 ms |
+
+  Files: `-heldout-r3-rag.json`, `-heldout-r3-full.json`.
+- **Decision:** `full` is the default; accuracy matters more than about $0.00001 per conversation. Lexical RAG stays as the source highlighter and for a larger KB.
+
+## 2026-12-04: iterations 13–15, fixes from held-out failures (the held-out set is post-tuning after this)
+- **Structural rule:** the agent may not book a time it found in the same turn unless the visitor named that time. In e1 it had picked 15:00 for the visitor and the template hid the choice.
+- **Safety:** a medicine or dose question always gets an explicit refusal line (deterministic prefix). Seen in held-out "pregnant + ibuprofen", where the model only offered slots.
+- **Prompt:**
+  - book right away only with an exact time;
+  - pass references straight to the tool that needs them (an extra lookup was being added).
+- **Harness:** s1's check is widened to accept «طبيب/مواعيد»; the reply was correct. Disclosed here.
+- 36 tests green.
+- **Results, commit aa33b3d, 3 runs:**
+
+  | Set | Pass | Model calls per message | Minimum calls | Median latency | Median cost per conversation |
+  |---|---|---|---|---|---|
+  | Tuned scenarios | **108/108** | 1.27 | 27/27 | 1361 ms | $0.000042 |
+  | Held-out scenarios (now post-tuning) | **72/72** | 1.31 | 21/21 | 1541 ms | $0.000045 |
+
+- Intermediate runs: v12 (107/108, 70/72), v13 (106/108, 70/72), v14 (106/108, 72/72). All are in `eval/results/` and counted by `aggregate.mjs`.
+- Account spend: $0.136 of $2.

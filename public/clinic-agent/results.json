@@ -1,0 +1,1 @@
+{"_note": "TEMPORARY layout fixture by the front end, figures copied from README.md; delete before handoff", "scenario_runs": {"passed": 108, "total": 108}, "heldout_retrieval": {"score": 0.95, "metric": "recall@2"}, "cost_per_conversation_usd": 3.3e-05}

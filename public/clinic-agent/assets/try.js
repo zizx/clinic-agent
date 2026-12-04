@@ -68,8 +68,10 @@ function shell() {
     e.preventDefault();
   });
   el.tabs = tabs;
-  root.append(banner, top, tabs, h("main.panes", el.chat, el.cal, el.trace));
+  const strip = resultsStrip();
+  root.append(banner, top, strip, tabs, h("main.panes", el.chat, el.cal, el.trace));
   new ResizeObserver(() => document.documentElement.style.setProperty("--banner-h", banner.offsetHeight + "px")).observe(banner);
+  new ResizeObserver(() => document.documentElement.style.setProperty("--strip-h", strip.offsetHeight + "px")).observe(strip);
 
   buildChat();
   renderCalendar();
@@ -141,7 +143,9 @@ function renderWelcome() {
       h("p", T.emptyLead),
       h("p.gate", icon.shield(), h("span", h("b", T.gateBold), " ", T.gateRest)),
       TURNSTILE_SITEKEY ? h("div.turnstile-slot", h("div.label", T.botCheck), h("div", { id: "ts" })) : null,
-      h("div.chips", T.starters.map((s) => h("button.chip", { type: "button", onclick: () => send(s) }, s))));
+      h("div.chips.starters", T.starters.map((s) => s.test
+        ? h("button.chip.diff", { type: "button", onclick: () => send(s.text) }, h("span.diff-tag", icon.shield(), s.test), h("span.diff-text", { dir: "auto" }, s.text))
+        : h("button.chip", { type: "button", onclick: () => send(s.text) }, s.text))));
     el.welcome.append(w);
     if (TURNSTILE_SITEKEY) mountTurnstile();
   }
@@ -445,7 +449,7 @@ function handleError(e, text) {
   if (code === "message_too_long") return showInlineError(T.tooLong(S.maxChars), "long");
   if (code === "empty_message") return;
   if (text && el.ta && !el.ta.value) { el.ta.value = text; el.sync(); }
-  const known = ["budget_exhausted", "daily_session_limit", "session_turn_limit", "demo_paused", "bot_check_failed", "unknown_session"];
+  const known = ["budget_exhausted", "provider_unavailable", "daily_session_limit", "session_turn_limit", "demo_paused", "bot_check_failed", "unknown_session"];
   setBlock(known.includes(code) ? code : "network");
 }
 
@@ -471,6 +475,7 @@ function renderBlock() {
   const retry = h("button.btn.primary", { type: "button", onclick: () => { S.block = null; save(); renderBlock(); el.sync(); if (el.ta.value) send(el.ta.value); } }, T.tryAgain);
   const map = {
     budget_exhausted: [T.sBudgetTitle, T.sBudgetLine, [recorded, stats], true],
+    provider_unavailable: [T.sProviderTitle, T.sProviderLine, [recorded, stats], true],
     daily_session_limit: [T.sDailyTitle, T.sDailyLine, [recorded, stats], true],
     session_turn_limit: [T.sTurnTitle, T.sTurnLine(S.maxTurns || 10), [recorded, stats, restart], true],
     demo_paused: [T.sPausedTitle, T.sPausedLine, [recorded, stats], true],
@@ -695,7 +700,7 @@ function renderTraces() {
 // Before the first live turn, show one real trace from a recorded run, labelled as such.
 let exampleRun = null;
 async function loadExample(box) {
-  const id = lang === "ar" ? "friday" : "arabizi";
+  const id = "injection";
   try {
     if (exampleRun?.id !== id) {
       const res = await fetch(`../recorded/${id}.json`, { headers: { accept: "application/json" } });
@@ -710,6 +715,38 @@ async function loadExample(box) {
     card.classList.add("example-card");
     box.replaceChildren(h("p.example-tag", h("span.tag", T.exampleTag), " ", T.exampleMeta(date)), card);
   } catch { /* the intro line stays on its own */ }
+}
+
+/* ---------------- results strip + credit ---------------- */
+// Numbers come only from ../results.json (owned by the backend). Expected shape, every field optional:
+// { "scenario_runs": {"passed": n, "total": n}, "heldout_retrieval": {"score": x, "metric": "recall@2"}, "cost_per_conversation_usd": x,
+//   "method_url": "https://…" }
+const PROOF_URL = "https://projects.bot-matic.com/clinic-agent/";
+function resultsStrip() {
+  const res = h("p.res", h("span.res-label", T.resultsLabel), h("span.res-pending", T.resPending));
+  const credit = h("p.credit", T.credit, " · ",
+    h("a", { href: PROOF_URL, rel: "noopener" }, T.creditLink, h("span.arr", { "aria-hidden": "true" }, lang === "ar" ? " ←" : " →")));
+  const strip = h("div.strip", { role: "note", "aria-label": T.resultsLabel }, res, credit);
+  fetch("../results.json", { headers: { accept: "application/json" } })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((d) => {
+      if (!d) return;
+      const parts = [];
+      const sr = d.scenario_runs;
+      if (sr && Number.isFinite(sr.passed) && Number.isFinite(sr.total)) parts.push(T.resScenarios(sr.passed, sr.total));
+      const hr = d.heldout_retrieval;
+      const score = typeof hr === "number" ? hr : hr?.score;
+      if (Number.isFinite(score)) parts.push(T.resRetrieval(score.toFixed(2), hr?.metric));
+      if (Number.isFinite(d.cost_per_conversation_usd)) parts.push(T.resCost(usd(d.cost_per_conversation_usd)));
+      if (!parts.length) return;
+      const items = [];
+      parts.forEach((p, i) => { if (i) items.push(h("span.sep", { "aria-hidden": "true" }, "·")); items.push(h("span.res-item", p)); });
+      const how = d.method_url || PROOF_URL;
+      res.replaceChildren(h("span.res-label", icon.check(), T.resultsLabel), ...items,
+        h("span.sep", { "aria-hidden": "true" }, "·"), h("a.res-how", { href: how, rel: "noopener" }, T.resHow, h("span.arr", { "aria-hidden": "true" }, lang === "ar" ? " ←" : " →")));
+    })
+    .catch(() => { /* placeholder stays */ });
+  return strip;
 }
 
 function addTrace(t) {

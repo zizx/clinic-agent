@@ -38,7 +38,6 @@ function body(d) {
     h("div.rail", { role: "progressbar", "aria-valuemin": "0", "aria-valuemax": String(b.limit_usd || 0), "aria-valuenow": String(b.spent_usd || 0), "aria-label": T.statsTitle },
       h("i", { style: { width: share * 100 + "%" } })),
     h("div.hero-meta",
-      h("span", T.today(usd(b.today_spent_usd), usd(b.today_limit_usd))),
       h(`span.avail${b.available_now ? "" : ".off"}`, h("i", { "aria-hidden": "true" }), b.available_now ? T.available : T.unavailable)));
 
   const t = d.tools || {}, r = d.rag || {}, tok = d.tokens || {};
