@@ -222,3 +222,32 @@
 
 - Intermediate runs: v12 (107/108, 70/72), v13 (106/108, 70/72), v14 (106/108, 72/72). All are in `eval/results/` and counted by `aggregate.mjs`.
 - Account spend: $0.136 of $2.
+
+## 2026-12-04: held-out scenarios v2, measured once (commit 568a531)
+- **79/90** passed. KB 15/15, safety 12/12, handover 6/6, booking AR 14/18, booking EN 9/12, dialect 12/15, adversarial 11/12. File: `eval/results/scenarios-2026-12-04-heldout-v2-final-r3.json`.
+- **Failures:**
+  - a reply cut off at max_tokens: hidden reasoning tokens used up the 320-token budget;
+  - a child's check-up booked as `checkup` instead of `kids`;
+  - «الوقت الأخير» answered with a clarifying question;
+  - Gulf «عقب باچر» not resolved, which cost an extra call;
+  - **hy-bk-en-01 is an invalid scenario:** whitening on a Saturday is impossible (Dr. Sara doesn't work Saturdays), and the agent correctly offered Sunday or Monday.
+
+## 2026-12-04: iterations 16–18 (held-out v1 and v2 are post-tuning from here)
+- **16:** the model's hidden reasoning is **off** (`reasoning.enabled=false`, configurable), and replies cut off at max_tokens are regenerated.
+  - Tuned set: 105/108 (`-v16-noreason-*.json`). Latency median fell to 991 ms and p95 to 2279 ms; cost per conversation fell to $0.000027.
+  - Without reasoning, the model asked "are you sure?" in chat before cancelling.
+- **17:** prompt line "call the tool right away; the Confirm button is the confirmation". Result: **108/108** and **72/72**, median latency 1003/1042 ms, p95 2265/2166 ms (`-v17-*.json`).
+- **18:** prompt changes ("first/second/last one" means the listed times; a child uses the kids service) and Gulf date words in code (باكر، باچر، عقب باكر). 1 test updated (36 green).
+  - Results: **108/108**, **72/72**, held-out v2 **85/90**. The remaining failures are hy-bk-en-01 (invalid scenario, 3) and hy-bk-ar-06 (clarifying question, 2). Files: `-v18-*.json`.
+
+## 2026-12-04: held-out scenarios v3, measured once on the final code (commit f289e88). The published number
+- Written by an independent agent, frozen in commit 75ad8b5 before running, and never used for tuning.
+- **81/90 passed (0.90).** File: `eval/results/scenarios-2026-12-04-heldout-v3-final.json`.
+  - By group: booking AR 18/18, dialect 15/15, KB 15/15, safety 12/12, handover 6/6, booking EN 6/12, adversarial 9/12.
+  - **All 9 failures are one check colliding with a correct reply.** The check forbids the substring "is booked", and the correct pending template says "Nothing is booked until you do." The agent behaved correctly in all 9 (each verified by reading the reply).
+  - Excluding that collision gives 90/90; this is published only as a labelled secondary figure. The template wording is left unchanged so the number stays clean.
+- Other metrics: 1.27 model calls per message; confirmed actions at minimum calls 42/42; latency median 1158 ms, p95 2422 ms; cost per conversation median $0.000036, p90 $0.000110.
+- **RAG held-out v3 (clean):** lexical recall@2 **0.767**. Answers no longer depend on it (full cached KB); it now only drives the "matched sections" highlight.
+- **Every full run of the tuned 36-scenario set:** 1286/1296 across 12 suites (`node eval/aggregate.mjs`).
+- `eval/public-results.json` was built from the clean files only, for the results strip. Recorded runs were re-exported from `-v18-scenarios.json` (new name, MT- references).
+- Account spend: about $0.19 of $2.

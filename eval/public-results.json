@@ -1,0 +1,21 @@
+{
+  "generated_at": "2026-12-04T18:58:57.072Z",
+  "source_files": [
+    "eval/results/scenarios-2026-12-04-heldout-v3-final.json",
+    "eval/results/rag-heldout-v3-2026-12-04.json"
+  ],
+  "model": "deepseek/deepseek-v4.1-flash-1017",
+  "commit": "f289e88",
+  "scenario_runs": {
+    "passed": 81,
+    "total": 90,
+    "set": "independent held-out set, measured once"
+  },
+  "heldout_retrieval": {
+    "score": 0.767,
+    "metric": "recall@2 (lexical highlighter; answers use the full cached KB)"
+  },
+  "cost_per_conversation_usd": 0.000036,
+  "latency_ms_median": 1158,
+  "method_url": "https://projects.bot-matic.com/clinic-agent/"
+}
