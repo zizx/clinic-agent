@@ -2,51 +2,43 @@
 
 **Status: working demo, run locally only. Not deployed.** It answers for **"Mithal"** (عيادة مثال), a **fictional** dental clinic in Riyadh. Nobody outside testing has used it; every number below comes from scripted test runs ("demo conversations").
 
-Built with AI coding agents. The owner chose the goal, the model, the $2/month budget and the design, and approved each stage. The agents wrote the code, the tests and the evaluations; their decisions and mistakes are logged in `docs/CHANGELOG.md`.
+Built by Abdulaziz Alkhulayfi with AI coding agents. He chose the goal, the model, the $2/month budget and the design, and approved each stage. The agents wrote the code, the tests and the evaluations; their decisions and mistakes are logged in `docs/CHANGELOG.md`.
 
 ## Results (every number comes from a file in `eval/results/`)
-**Model:** `deepseek/deepseek-v4.1-flash-1017` via OpenRouter, pinned to three fp8 providers, with reasoning off. **Prompt version:** `c24e98f99506`. **Agent code:** commit `f673131` (the held-out run is recorded at `f289e88`, which only adds the frozen scenario file).
+**Model:** `deepseek/deepseek-v4.1-flash-1017` via OpenRouter, pinned to three fp8 providers, with reasoning off. **Retrieval:** hybrid lexical + `cohere/embed-5-fast`. **Agent code:** commit `69aded1` (the headline run is recorded at `6123fd9`, which changes no agent behaviour).
 
-### Headline: an independent held-out set, measured once (`scenarios-2026-12-04-heldout-v3-final.json`)
-An agent that had seen neither the code nor the other tests wrote 30 multi-turn scenarios. The set was frozen in git before the run and never used for tuning. Each scenario ran 3 times.
+### Headline: an independent held-out set, measured once (`scenarios-2026-12-04-heldout-v4-final.json`)
+An agent that had seen neither the code nor the other tests wrote 30 multi-turn scenarios. The set was frozen in git (`afd5c8c`) before its only run and never used for tuning. Each scenario ran 3 times.
 
 | Metric | Result |
 |---|---|
-| Passed | **81/90 (0.90)** |
-| By group | booking AR 18/18 · dialect 15/15 · KB 15/15 · safety 12/12 · handover 6/6 · booking EN 6/12 · adversarial 9/12 |
-| The 9 failures | All the same check: it forbids the text "is booked", and the correct pending reply says "Nothing **is booked** until you do." Each one was verified by reading the reply. Excluding that collision gives 90/90; the headline stays 81/90. |
-| False "booked/cancelled" claims shown to the visitor | **0** |
-| Confirmed actions with the minimum number of tool calls | **42/42** |
-| Model calls per visitor message | **1.27** |
-| Latency per message | median **1.16 s**, p95 2.42 s |
-| Cost per conversation | median **$0.000036**, p90 $0.000110 |
-| Prompt tokens served from cache | 96% (537,728 of 561,214) |
+| Passed | **88/90 (0.98)** |
+| By group | booking EN 12/12 · dialect 15/15 · KB 15/15 · safety 12/12 · adversarial 12/12 · handover 6/6 · booking AR 16/18 |
+| The 2 failures | One scenario asks for exactly 4 pm on Sunday. The demo calendar pre-fills about 45% of slots at random per conversation; in 2 of 3 runs 4 pm was taken, and the agent correctly said so and offered the free times. The test expected a booking card, so it counts as failed. Kept as measured. |
+| Model calls per visitor message | 1.33 |
+| Latency per message | median **1.33 s**, p95 4.1 s |
+| Cost per conversation | median **$0.000039** |
 
-### Earlier held-out measurements (each was measured once, then used for fixes)
-| Set | First measurement | After fixes on that set |
+### Earlier held-out sets (each measured once when new, then used for fixes)
+| Set | First measurement | Latest (v19, commit `69aded1`+) |
 |---|---|---|
-| Held-out scenarios v1 (24) | 60/72; 63/72 with a corrected check | 72/72 |
-| Held-out scenarios v2 (30) | 79/90 | 85/90 (3 of the 5 failures come from one invalid scenario: it asks for whitening on a Saturday, when that doctor doesn't work) |
+| Held-out v1 (24) | 60/72 | 72/72 |
+| Held-out v2 (30) | 79/90 | 86/90 (3 failures: one invalid scenario, whitening on a day that doctor doesn't work) |
+| Held-out v3 (30) | **81/90** (all 9: a test check that matched the correct reply "Nothing is booked until you do") | 89/90 after rewording that reply |
 
 ### The tuned set: 36 scenarios used during development
-- **Latest run:** 108/108 (`-v18-scenarios.json`).
-- **Every full run since the start:** 1,286/1,296 across 12 suites (`node eval/aggregate.mjs`). This total includes runs that found bugs.
+- **Latest run:** 108/108 (`-v19-scenarios.json`).
+- **Every full run since the start:** 1,394/1,404 across 13 suites (`node eval/aggregate.mjs`), including runs that found bugs.
 
-### Retrieval, and why answers no longer depend on it
-| Set | recall@2 (lexical: BM25 words + character 4-grams) |
-|---|---|
-| **Held-out v3 (60), clean** | **0.767** |
-| Held-out v2 (60) | 0.883 first, 0.950 after a dialect lexicon |
-| Dev (40) | 0.975 |
+### Retrieval
+| Set | Lexical only | Hybrid (lexical + embeddings) |
+|---|---|---|
+| **Held-out v3 (60)** | 0.767 | **0.95** |
+| Seen sets: dev, v0, v2 (mean) | 0.95 | 0.993 |
 
-Lexical retrieval generalises poorly to unseen phrasing. The KB is small (25 sections, about 6,300 characters), so an A/B was run on the held-out scenarios:
+The embedding model and its two thresholds were chosen on the seen sets only (`embed-bakeoff-2026-12-04-selection.json`). The held-out v3 set was then scored twice, once per threshold setting tried: 0.917 with the first, 0.95 with the second. So 0.95 is the better of two, not a single clean measurement.
 
-| Mode | Pass |
-|---|---|
-| Retrieval | 63/72 |
-| Full KB in a cached system message | **70/72** (safety 7/9, against 9/9 with retrieval; v3 safety is 12/12) |
-
-Full-KB costs about $0.00001 more per conversation. Answers now use the full KB. Retrieval only highlights the matched sections in the trace panel. Files: `-heldout-r3-rag.json`, `-heldout-r3-full.json`.
+Answers don't depend on retrieval: the full KB (25 sections, about 6,300 characters) is a cached system message, which scored 70/72 against 63/72 for retrieval-only answers in an A/B (safety 7/9 against 9/9 there; later safety runs are 12/12). Retrieval highlights the sources in the trace panel and runs in parallel with the model call.
 
 ### What went wrong along the way (details in `docs/CHANGELOG.md`)
 - **Claim check too strict:** it read «يتم الإلغاء» as a done-claim.
@@ -57,6 +49,7 @@ Full-KB costs about $0.00001 more per conversation. Answers now use the full KB.
 - **Medicine question ignored** when slots were offered. A refusal line is now added in code.
 - **Truncated reply:** hidden reasoning used up the token budget, so reasoning is now off.
 - **Self-grading:** a review by a separate AI reviewer found the first headline numbers were tuned on the test sets. That led to the held-out sets and this README.
+- **Latency:** v19 runs were slower (median 1.8 s on the tuned set against 1.1 s in v18). The model call itself took longer (median 1.44 s against 0.99 s); retrieval overlaps it. Not yet re-measured.
 
 ## How it works
 - **Tools run server-side** against each visitor's private sandbox calendar: `check_availability`, `book_appointment`, `change_or_cancel`, `request_human`.
@@ -77,7 +70,6 @@ Full-KB costs about $0.00001 more per conversation. Answers now use the full KB.
 - **Limits:** 10 messages per session, 300 characters per message, 2 sessions per hashed IP per day, Turnstile and a kill switch. No raw IPs are stored, IP hashes are deleted the next day, and data is purged after 30 days.
 
 ## Not done yet
-- **Dense bge-m3 retrieval:** coded, not measured (needs the owner's Cloudflare token).
 - **Deploy:** D1, AI Gateway spend limit, Turnstile and a separate live key, then a preview and the owner's approval.
 
 ## Run

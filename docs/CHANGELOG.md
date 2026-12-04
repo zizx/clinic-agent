@@ -266,3 +266,12 @@
   - "separate AI reviewer";
   - cost per 3-run suite.
 - Still open: i18n.js edits (sent to the front end), and whether projects.bot-matic.com links are acceptable (owner's call).
+
+## 2026-12-04: hybrid retrieval, fresh held-out v4
+- **Embedding bake-off** (`eval/embed-bakeoff.mjs`), selection on seen sets only (dev, v0, v2): `cohere/embed-5-fast` best, hybrid mean 0.993. Chunk vectors are bundled (`src/kb-vectors.json`, test checks they're fresh); one query embedding per message via the same OpenRouter key. Retrieval now runs in parallel with the model call in full-KB mode.
+- **Held-out v3 retrieval:** lexical 0.767 → hybrid 0.917 (first thresholds) → **0.95** (floor 0.1 / strong 0.15, picked on seen sets). Scored twice; reported as such.
+- **EN pending template:** "Nothing is booked until you do" → "Nothing changes until you do" (the v3 checker collision).
+- **v19 runs:** tuned 108/108; held-out v1 72/72; v2 86/90; v3 89/90 (one real run where the agent tried to book before the visitor chose; the Confirm gate blocked it).
+- **Held-out v4** (30 new scenarios by an independent agent, frozen at `afd5c8c`), measured once: **88/90**. Both failures: hw-v4-bar-04 asks for exactly 4 pm Sunday; in 2 of 3 runs the random demo calendar had 4 pm taken and the agent correctly offered other times. `eval/results/scenarios-2026-12-04-heldout-v4-final.json`.
+- **Latency regression noted:** tuned-set median 1.84 s (v18 1.08 s); chat span median 1.44 s (v18 0.99 s). Needs a re-measure.
+- Spend: $0.209 of $2.

@@ -12,7 +12,9 @@ const out = {
   model: h.model,
   commit: h.commit,
   scenario_runs: { passed: h.passed, total: h.total, set: "independent held-out set, measured once" },
-  heldout_retrieval: { score: rag.results.C_words_plus_char4.recall_at_2, metric: "recall@2 (lexical highlighter; answers use the full cached KB)" },
+  heldout_retrieval: rag.results.C_words_plus_char4
+    ? { score: rag.results.C_words_plus_char4.recall_at_2, metric: "recall@2 (lexical highlighter; answers use the full cached KB)" }
+    : (() => { const [m, r] = Object.entries(rag.results)[0]; return { score: r["heldout-v3"].hybrid, metric: `recall@2, hybrid lexical + ${m} (highlights sources; answers use the full cached KB)`, lexical_only: r["heldout-v3"].lexical }; })(),
   cost_per_conversation_usd: h.cost_per_conversation_usd.median,
   latency_ms_median: h.latency_ms_per_message.median,
   method_url: "https://projects.bot-matic.com/clinic-agent/"
