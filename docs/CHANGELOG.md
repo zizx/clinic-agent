@@ -123,3 +123,10 @@
   Files: `eval/results/rag-dev-2026-12-04.json`, `eval/results/rag-heldout-2026-12-04.json`.
 - **Caveat:** v0 misses were seen while making the changes, so 0.917 is no longer a clean held-out number. A fresh set (v2) is needed for the published figure.
 - **Remaining misses are semantic** (a maid who speaks only English → languages; swollen cheek → emergency; antibiotic → no-medical-advice). These need the dense bge-m3 layer, which requires the owner's Cloudflare token.
+
+## 2026-12-04: full suite, 3 runs (code at iteration 7)
+- **108/108 passed.** All 7 groups pass every run (booking AR 24/24, booking EN 12/12, dialect 15/15, KB 18/18, safety 12/12, adversarial 18/18, handover 9/9).
+- 1.32 model calls per message; confirmed actions at the minimum number of tool calls 27/27; 0 blocked attempts; 0 false "done" claims.
+- Latency per message: median 1343 ms, p95 3400 ms. Cost per conversation: median $0.000033, p90 $0.000120. Run total $0.0059.
+- File: `eval/results/scenarios-2026-12-04-full-r3-v1.json`.
+- Note: this run predates iteration 8 (retrieval) and the single-price KB wording. A confirmation run follows.
