@@ -278,3 +278,9 @@
 
 ## 2026-12-04: session limit 2 → 5 per hashed IP per day
 Reviewer minor point: shared office networks share an IP. Cost impact is negligible (median $0.000039 per conversation); the daily budget still caps total spend. README and privacy notice updated; public privacy page sent to the front end.
+
+- Closed per Reviewer: MAJOR 1 (tuned numbers), 30-second first screen, clinic name, $2 cap, all minor points.
+- **S1:** README "How it works" now leads with the full-KB design that drives answers; retrieval is described as source highlighting, and the unmetered embedding cost is stated.
+- **S2:** asked the front end to remove the retrieval figure from the results strip.
+- **S3:** working-tree UI committed (`8242b26`), so results.json in git matches the README (v4 88/90).
+- Not yet done: latency re-measure; making hw-v4-bar-04 deterministic (needs a new scenario set, since v4 is frozen).

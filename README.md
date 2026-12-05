@@ -30,7 +30,7 @@ An agent that had seen neither the code nor the other tests wrote 30 multi-turn 
 - **Latest run:** 108/108 (`-v19-scenarios.json`).
 - **Every full run since the start:** 1,394/1,404 across 13 suites (`node eval/aggregate.mjs`), including runs that found bugs.
 
-### Retrieval
+### Source highlighting (retrieval; does not drive answers)
 | Set | Lexical only | Hybrid (lexical + embeddings) |
 |---|---|---|
 | **Held-out v3 (60)** | 0.767 | **0.95** |
@@ -62,9 +62,8 @@ Answers don't depend on retrieval: the full KB (25 sections, about 6,300 charact
   - Phone and ID numbers, including spaced, dashed and Arabic-Indic forms, are redacted before the model or the logs see them.
   - Medicine and dose questions always get a refusal line.
   - Provider failures switch the page to recorded runs.
-- **Knowledge:**
-  - The full KB is a static, cached system message.
-  - A lexical Arabic retriever highlights the matched sections. It uses symmetric normalisation, a Saudi/Hijazi/Gulf lexicon, Arabizi transliteration, BM25 on words and character 4-grams, and RRF, with a confidence gate.
+- **Knowledge (what drives answers):** the whole clinic knowledge base (25 sections, about 6,300 characters) is sent as a cached system message on every call. In an A/B on held-out scenarios this beat retrieval-only answers, 70/72 against 63/72, for about $0.00001 more per conversation.
+- **Source highlighting (does not drive answers):** a hybrid retriever (Arabic normalisation, a Saudi/Hijazi/Gulf lexicon, Arabizi transliteration, BM25 on words and character 4-grams, plus `cohere/embed-5-fast` embeddings, fused with RRF) marks which sections matched, in the trace panel. It runs in parallel with the model call. The embedding call costs about $0.000002 per message and is not counted by the D1 budget meter; the provider key's $2 limit still covers it.
 - **Budget:** $2 a month, with a daily slice checked before every model call (atomic in D1). The provider key also has a $2 hard limit.
 - **Traces** follow OpenTelemetry GenAI conventions (`invoke_agent` > `retrieve` / `chat` / `execute_tool` / guardrails / `template_reply`), recording tokens, cached tokens, cost and latency for every step.
 - **Limits:** 10 messages per session, 300 characters per message, 5 sessions per hashed IP per day, Turnstile and a kill switch. No raw IPs are stored, IP hashes are deleted the next day, and data is purged after 30 days.
