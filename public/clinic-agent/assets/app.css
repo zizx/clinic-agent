@@ -804,5 +804,3 @@ a.seg-btn { text-decoration: none; display: inline-flex; align-items: center; }
   .strip .res { flex-wrap: wrap; overflow: visible; white-space: normal; -webkit-mask-image: none; mask-image: none; row-gap: 0; }
   .strip .res > * { flex: 0 1 auto; }
 }
-.res-metric { display: block; margin-block-start: 2px; color: var(--ink-3); font-size: 12px; text-align: start; }
-[dir="rtl"] .res-metric { text-align: right; }

@@ -729,7 +729,7 @@ async function loadExample(box) {
 
 /* ---------------- results strip + credit ---------------- */
 // Numbers come only from ../results.json (a copy of eval/public-results.json, owned by the backend).
-// Fields read (all optional): scenario_runs {passed,total}, heldout_retrieval {score}, cost_per_conversation_usd,
+// Fields read (all optional): scenario_runs {passed,total}, cost_per_conversation_usd (retrieval is deliberately not shown),
 // method_url, failure_note {en, ar}.
 const PROOF_URL = "https://projects.bot-matic.com/clinic-agent/";
 const arrow = () => h("span.arr", { "aria-hidden": "true" }, lang === "ar" ? " ←" : " →");
@@ -744,7 +744,6 @@ function isoQuotes(text) {
   out.push(String(text).slice(last));
   return out;
 }
-const fmtScore = (x) => String(Math.round(x * 1000) / 1000);
 function resultsStrip() {
   const res = h("p.res", h("span.res-label", T.resultsLabel), h("span.res-pending", T.resPending));
   const credit = h("p.credit", T.credit, " · ", h("a", { href: PROOF_URL, rel: "noopener" }, T.creditLink, arrow()));
@@ -765,12 +764,8 @@ function resultsStrip() {
       // "How it was tested": a short note in place, the full method on the proof page.
       const failed = hasRuns ? sr.total - sr.passed : 0;
       const note = d.failure_note?.[lang] || (failed > 0 ? T.resWhyFailed(failed) : null);
-      const score = typeof d.heldout_retrieval === "number" ? d.heldout_retrieval : d.heldout_retrieval?.score;
       panel.replaceChildren(
         note ? h("p", h("b", T.resWhyTitle(failed)), " ", isoQuotes(note)) : null,
-        Number.isFinite(score) ? h("p", T.resRetrievalNote(fmtScore(score)), ".",
-          Number.isFinite(d.heldout_retrieval?.lexical_only) ? [" ", T.resLexicalOnly(fmtScore(d.heldout_retrieval.lexical_only))] : null,
-          d.heldout_retrieval?.metric ? h("span.res-metric", { dir: "ltr", lang: "en" }, d.heldout_retrieval.metric) : null) : null,
         h("p", h("a", { href: d.method_url || PROOF_URL, rel: "noopener" }, T.resFullMethod, arrow())));
       const how = h("button.res-how", { type: "button", "aria-expanded": "false", "aria-controls": "res-panel" }, T.resHow, chev());
       how.addEventListener("click", () => {
