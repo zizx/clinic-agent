@@ -1,8 +1,11 @@
 # clinic-agent: Arabic/English customer-service agent demo
 
-**Status: working demo, run locally only. Not deployed.** It answers for **"Mithal"** (عيادة مثال), a **fictional** dental clinic in Riyadh. Nobody outside testing has used it; every number below comes from scripted test runs ("demo conversations").
+**Status: working demo, deployed as a preview on workers.dev.** It answers for **"Mithal"** (عيادة مثال), a **fictional** dental clinic in Riyadh. Nobody outside testing has used it; every number below comes from scripted test runs ("demo conversations").
 
 Built by Abdulaziz Alkhulayfi with AI coding agents. He chose the goal, the model, the $2/month budget and the design, and approved each stage. The agents wrote the code, the tests and the evaluations; their decisions and mistakes are logged in `docs/CHANGELOG.md`.
+
+## Live preview
+https://clinic-agent-demo.abdulaziz07587.workers.dev/clinic-agent/try/ (fictional clinic, fake data, $2/month cap; falls back to recorded runs when the budget or provider is unavailable).
 
 ## Results (every number comes from a file in `eval/results/`)
 **Model:** `deepseek/deepseek-v4.1-flash-1017` via OpenRouter, pinned to three fp8 providers, with reasoning off. **Retrieval:** hybrid lexical + `cohere/embed-5-fast`. **Agent code:** commit `69aded1` (the headline run is recorded at `6123fd9`, which changes no agent behaviour).
@@ -89,3 +92,6 @@ eval/     scenario sets (tuned + 3 held-out), RAG sets, runners, results/, recor
 public/   front end
 docs/     ROADMAP, CHANGELOG, UI brief, privacy notice, screenshots (ui-shots-real; ui-shots-mock is mock-model only)
 ```
+
+## Licence
+MIT. The clinic, doctors and data are fictional. "Ebtisama" in early result files is the demo's former fictional name (renamed to Mithal; see CHANGELOG).

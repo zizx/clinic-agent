@@ -12,5 +12,8 @@
     "eval:scenarios": "node eval/run-scenarios.mjs",
     "spend": "node scripts/spend.mjs"
   },
-  "engines": { "node": ">=22" }
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT"
 }
