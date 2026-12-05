@@ -67,7 +67,7 @@ Answers don't depend on retrieval: the full KB (25 sections, about 6,300 charact
   - A lexical Arabic retriever highlights the matched sections. It uses symmetric normalisation, a Saudi/Hijazi/Gulf lexicon, Arabizi transliteration, BM25 on words and character 4-grams, and RRF, with a confidence gate.
 - **Budget:** $2 a month, with a daily slice checked before every model call (atomic in D1). The provider key also has a $2 hard limit.
 - **Traces** follow OpenTelemetry GenAI conventions (`invoke_agent` > `retrieve` / `chat` / `execute_tool` / guardrails / `template_reply`), recording tokens, cached tokens, cost and latency for every step.
-- **Limits:** 10 messages per session, 300 characters per message, 2 sessions per hashed IP per day, Turnstile and a kill switch. No raw IPs are stored, IP hashes are deleted the next day, and data is purged after 30 days.
+- **Limits:** 10 messages per session, 300 characters per message, 5 sessions per hashed IP per day, Turnstile and a kill switch. No raw IPs are stored, IP hashes are deleted the next day, and data is purged after 30 days.
 
 ## Not done yet
 - **Deploy:** D1, AI Gateway spend limit, Turnstile and a separate live key, then a preview and the owner's approval.

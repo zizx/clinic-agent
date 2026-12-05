@@ -3,7 +3,7 @@
 // Privacy: no raw IP is stored, only a salted SHA-256 hash; logs are deleted after 30 days.
 
 export const RETENTION_DAYS = 30;
-export const SESSIONS_PER_IP_PER_DAY = 2;
+export const SESSIONS_PER_IP_PER_DAY = 5;
 
 export async function hashIp(ip, salt) {
   const data = new TextEncoder().encode(`${salt}:${ip}`);

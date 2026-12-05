@@ -275,3 +275,6 @@
 - **Held-out v4** (30 new scenarios by an independent agent, frozen at `afd5c8c`), measured once: **88/90**. Both failures: hw-v4-bar-04 asks for exactly 4 pm Sunday; in 2 of 3 runs the random demo calendar had 4 pm taken and the agent correctly offered other times. `eval/results/scenarios-2026-12-04-heldout-v4-final.json`.
 - **Latency regression noted:** tuned-set median 1.84 s (v18 1.08 s); chat span median 1.44 s (v18 0.99 s). Needs a re-measure.
 - Spend: $0.209 of $2.
+
+## 2026-12-04: session limit 2 → 5 per hashed IP per day
+Reviewer minor point: shared office networks share an IP. Cost impact is negligible (median $0.000039 per conversation); the daily budget still caps total spend. README and privacy notice updated; public privacy page sent to the front end.
