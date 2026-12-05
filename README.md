@@ -75,7 +75,7 @@ src/      agent loop, prompt, tools, guards, sandbox, dates, normaliser, KB, ret
           embeddings, tracing, storage, HTTP app, Worker entry
 eval/     scenario and retrieval sets, runners, results/, recorded/
 public/   front end
-docs/     changelog, roadmap, API examples, screenshots
+docs/     changelog, privacy notice, API examples
 ```
 
 ## License
