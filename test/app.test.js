@@ -1,4 +1,5 @@
 import test from "node:test";
+import { SESSIONS_PER_IP_PER_DAY } from "../src/store.js";
 import assert from "node:assert/strict";
 import { createApp } from "../src/app.js";
 import { MemoryStore } from "../src/store.js";
@@ -53,11 +54,10 @@ test("calendar preview needs no session, costs nothing and includes doctor names
 
 test("per-IP session limit and unknown sessions", async () => {
   const { call } = mkApp();
-  assert.equal((await call("/api/session", {}, "9.9.9.9")).status, 200);
-  assert.equal((await call("/api/session", {}, "9.9.9.9")).status, 200);
-  const third = await call("/api/session", {}, "9.9.9.9");
-  assert.equal(third.status, 429);
-  assert.equal(third.body.mode, "recorded");
+  for (let i = 0; i < SESSIONS_PER_IP_PER_DAY; i++) assert.equal((await call("/api/session", {}, "9.9.9.9")).status, 200);
+  const over = await call("/api/session", {}, "9.9.9.9");
+  assert.equal(over.status, 429);
+  assert.equal(over.body.mode, "recorded");
   assert.equal((await call("/api/chat", { session_id: "nope", message: "hi" })).status, 404);
 });
 
