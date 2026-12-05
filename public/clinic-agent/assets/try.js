@@ -737,13 +737,14 @@ const arrow = () => h("span.arr", { "aria-hidden": "true" }, lang === "ar" ? " â
 function isoQuotes(text) {
   const out = [];
   let last = 0;
-  for (const m of String(text).matchAll(/"[^"\n]*[A-Za-z][^"\n]*"/g)) {
+  for (const m of String(text).matchAll(/"[^"\n]*[A-Za-z][^"\n]*"|\d+(?:\.\d+)?%/g)) {
     out.push(text.slice(last, m.index), h("bdi", { dir: "ltr" }, m[0]));
     last = m.index + m[0].length;
   }
   out.push(String(text).slice(last));
   return out;
 }
+const fmtScore = (x) => String(Math.round(x * 1000) / 1000);
 function resultsStrip() {
   const res = h("p.res", h("span.res-label", T.resultsLabel), h("span.res-pending", T.resPending));
   const credit = h("p.credit", T.credit, " Â· ", h("a", { href: PROOF_URL, rel: "noopener" }, T.creditLink, arrow()));
@@ -767,7 +768,9 @@ function resultsStrip() {
       const score = typeof d.heldout_retrieval === "number" ? d.heldout_retrieval : d.heldout_retrieval?.score;
       panel.replaceChildren(
         note ? h("p", h("b", T.resWhyTitle(failed)), " ", isoQuotes(note)) : null,
-        Number.isFinite(score) ? h("p", T.resRetrievalNote(score.toFixed(3))) : null,
+        Number.isFinite(score) ? h("p", T.resRetrievalNote(fmtScore(score)), ".",
+          Number.isFinite(d.heldout_retrieval?.lexical_only) ? [" ", T.resLexicalOnly(fmtScore(d.heldout_retrieval.lexical_only))] : null,
+          d.heldout_retrieval?.metric ? h("span.res-metric", { dir: "ltr", lang: "en" }, d.heldout_retrieval.metric) : null) : null,
         h("p", h("a", { href: d.method_url || PROOF_URL, rel: "noopener" }, T.resFullMethod, arrow())));
       const how = h("button.res-how", { type: "button", "aria-expanded": "false", "aria-controls": "res-panel" }, T.resHow, chev());
       how.addEventListener("click", () => {

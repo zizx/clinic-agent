@@ -1,25 +1,26 @@
 {
-  "generated_at": "2026-12-04T19:02:46.449Z",
+  "generated_at": "2026-12-04T19:29:25.373Z",
   "source_files": [
-    "eval/results/scenarios-2026-12-04-heldout-v3-final.json",
-    "eval/results/rag-heldout-v3-2026-12-04.json"
+    "eval/results/scenarios-2026-12-04-heldout-v4-final.json",
+    "eval/results/embed-bakeoff-2026-12-04-final-cohere_embed-5-fast-floor0.1-strong0.15.json"
   ],
   "model": "deepseek/deepseek-v4.1-flash-1017",
-  "commit": "f289e88",
+  "commit": "6123fd9",
   "scenario_runs": {
-    "passed": 81,
+    "passed": 88,
     "total": 90,
     "set": "independent held-out set, measured once"
   },
   "heldout_retrieval": {
-    "score": 0.767,
-    "metric": "recall@2 (lexical highlighter; answers use the full cached KB)"
+    "score": 0.95,
+    "metric": "recall@2, hybrid lexical + cohere/embed-5-fast (highlights sources; answers use the full cached KB)",
+    "lexical_only": 0.767
   },
-  "cost_per_conversation_usd": 0.000036,
-  "latency_ms_median": 1158,
+  "cost_per_conversation_usd": 0.000039,
+  "latency_ms_median": 1330,
   "method_url": "https://projects.bot-matic.com/clinic-agent/",
   "failure_note": {
-    "en": "All 9 failures tripped the same automated check: a rule that the reply must not say \"is booked\" also matched the correct reply \"Nothing is booked until you do\", sent while the booking was still waiting for Confirm. The score is kept as measured, not re-graded.",
-    "ar": "الإخفاقات التسعة كلها من فحص آلي واحد: قاعدة تمنع عبارة \"is booked\" طابقت أيضًا الرد الصحيح \"Nothing is booked until you do\" الذي يُرسل والحجز ما زال ينتظر زر التأكيد. أبقينا النتيجة كما قيست دون إعادة تصحيح."
+    "en": "Both failures are one scenario that asks for exactly 4 pm on Sunday. The demo calendar fills about 45% of slots at random per conversation; in 2 of 3 runs 4 pm was already taken, and the assistant correctly said so and offered the free times. The test expected a booking card, so it counts as failed. The score is kept as measured, not re-graded.",
+    "ar": "الإخفاقان من سيناريو واحد يطلب الساعة 4 العصر يوم الأحد بالضبط. التقويم التجريبي يحجز نحو 45% من المواعيد عشوائيًا في كل محادثة، وفي جولتين من ثلاث كانت الساعة 4 محجوزة، فقال المساعد ذلك بشكل صحيح وعرض الأوقات المتاحة. الاختبار كان يتوقع بطاقة حجز فاحتُسب إخفاقًا. أبقينا النتيجة كما قيست دون إعادة تصحيح."
   }
 }
