@@ -277,7 +277,7 @@
 - Spend: $0.209 of $2.
 
 ## 2026-12-04: session limit 2 → 5 per hashed IP per day
-Review point: shared office networks share an IP. Cost impact is negligible (median $0.000039 per conversation); the daily budget still caps total spend. README and privacy notice updated; public privacy page sent to the front end.
+Review point: shared office networks share an IP. Cost impact is negligible (median $0.000039 per conversation); the daily budget still caps total spend. README and privacy notice updated; public privacy page updated.
 
 ## 2026-12-05: second external review
 - README "How it works" leads with the full-KB design that drives answers; retrieval is described as source highlighting.
