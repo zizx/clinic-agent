@@ -388,6 +388,10 @@ async function send(raw) {
   el.err.hidden = true;
   setBusy(true);
   try {
+    // A starter chip can be pressed before the invisible bot check finishes: wait for its token (up to 10 s).
+    if (TURNSTILE_SITEKEY && !S.sessionId && !turnstileToken) {
+      for (let i = 0; i < 40 && !turnstileToken; i++) await new Promise((r) => setTimeout(r, 250));
+    }
     await ensureSession();
   } catch (e) {
     setBusy(false);

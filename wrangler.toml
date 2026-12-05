@@ -13,7 +13,7 @@ binding = "ASSETS"
 [[d1_databases]]
 binding = "DB"
 database_name = "clinic-agent-demo"
-database_id = "REPLACE_AFTER_wrangler_d1_create"
+database_id = "f17b26ee-2601-42d6-b230-2a9d41d0cacf"
 
 
 [vars]
@@ -24,6 +24,7 @@ PRICE_IN = "0.045"
 PRICE_OUT = "0.27"
 PRICE_CACHED_IN = "0.0025"
 KILL_SWITCH = "0"
+TURNSTILE_SITEKEY = "0x4AAAAAAGgs9EUZU7hZzJs1"   # public site key; the secret is a wrangler secret
 
 [triggers]
 crons = ["17 0 * * *"]   # daily purge of data older than 30 days
