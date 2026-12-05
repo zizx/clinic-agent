@@ -1,5 +1,5 @@
 // Cloudflare Worker entry. Static front end is served from ./public via the assets binding.
-// Secrets (set by the owner with `wrangler secret put`, never in chat or in git):
+// Secrets (set with `wrangler secret put`, never in git):
 //   LLM_API_KEY, IP_SALT, TURNSTILE_SECRET
 // Vars (wrangler.toml): LLM_BASE_URL (OpenRouter, or an AI Gateway URL), LLM_MODEL, PRICE_IN, PRICE_OUT, PRICE_CACHED_IN, KILL_SWITCH
 

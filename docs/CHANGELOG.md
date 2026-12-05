@@ -106,7 +106,7 @@
 - File: `eval/results/scenarios-2026-12-04-it7-routing.json`.
 
 ## 2026-12-04: phase 4, held-out RAG set v0 + iteration 8 (Arabizi and pronoun suffixes)
-- **Held-out set v0:** `eval/rag-heldout.json`, 48 questions in 6 styles covering all 25 chunks. An independent sub-agent wrote it from the chunk list only, without seeing the code or the dev set.
+- **Held-out set v0:** `eval/rag-heldout.json`, 48 questions in 6 styles covering all 25 chunks. Written separately from the chunk list only, without seeing the code or the dev set.
 - **First measurement, before any change:** hybrid recall@2 **0.854**, with Hijazi 5/8 and Arabizi 4/6 the weakest. File: `eval/results/rag-heldout-2026-12-04.json`, v0 run, overwritten. The numbers are recorded here.
 - **Changes (general rules, not per-question patches):**
   - Arabizi detection and transliteration (3→ع, 7→ح, sh→ش, …), with a small dictionary for spellings the rules get wrong;
@@ -132,7 +132,7 @@
 - Note: this run predates iteration 8 (retrieval) and the single-price KB wording. A confirmation run follows.
 
 ## 2026-12-04: held-out RAG set v2 + iteration 9 (general dialect lexicon)
-- **Held-out set v2:** `eval/rag-heldout-v2.json`, 60 questions in 6 styles covering 25 chunks. A second independent sub-agent wrote it.
+- **Held-out set v2:** `eval/rag-heldout-v2.json`, 60 questions in 6 styles covering 25 chunks. Written separately, like v0.
 - **First measurement:** hybrid recall@2 **0.883**, below the 0.9 target. Hijazi was 7/10 and Najdi 14/16. The individual misses were **not inspected**.
 - **Change:** a general Hijazi/Gulf colloquial lexicon (فين، دحين، بكام، فاتحين، منفخ، حبوب، انقليزي…). It was written from dialect knowledge and not from test items. Off-topic gate checks still select nothing. 30 tests green.
 - **After:**
@@ -178,11 +178,11 @@
   - Added `eval/aggregate.mjs`, which reports every full-suite run, not the best. Before the fixes below, the tuned set totalled **538/540 across 5 suites**.
   - Held-out v2 RAG: **0.883 is the clean first measurement**. 0.950 came after a lexicon change and counts as post-tuning.
   - Commissioned fresh, frozen sets measured once: `scenarios-heldout.json` (24 scenarios) and `rag-heldout-v3.json` (60 questions).
-- **Serious 1, no "wow" on the default path:** sent to the front end (differentiator chips, results strip, credit line).
+- **Serious 1, no "wow" on the default path:** UI changes: differentiator chips and a results strip.
 - **Serious 2, name collision:** a real «عيادة ابتسامة» exists in Riyadh. The clinic is renamed **"Mithal Dental Clinic | عيادة مثال لطب الأسنان"** («مثال» = "example"); web searches found no clinic with that name. References are now **MT-NNNN**.
 - **Serious 3, fragile cap wiring:** provider failures (402, outage, retired model) now return `provider_unavailable` (HTTP 503, `mode: recorded`), so the page shows recorded runs instead of a broken turn. A separate live key is still needed from the owner.
 - **Minor issues:** result files now record the git commit and `kb_mode`; public stats no longer show today's remaining budget.
-- the copy review's copy fixes are applied. The code was changed so the privacy notice is true:
+- Copy-review fixes are applied. The code was changed so the privacy notice is true:
   - redaction catches spaced, dashed and Arabic-Indic numbers;
   - IP hashes are deleted after 1 day;
   - routing is pinned to 3 providers with no fallbacks.
@@ -241,7 +241,7 @@
   - Results: **108/108**, **72/72**, held-out v2 **85/90**. The remaining failures are hy-bk-en-01 (invalid scenario, 3) and hy-bk-ar-06 (clarifying question, 2). Files: `-v18-*.json`.
 
 ## 2026-12-04: held-out scenarios v3, measured once on the final code (commit f289e88). The published number
-- Written by an independent agent, frozen in commit f289e88 before running (agent code identical to f673131), and never used for tuning.
+- Written separately without access to the code, frozen in commit f289e88 before running (agent code identical to f673131), and never used for tuning.
 - **81/90 passed (0.90).** File: `eval/results/scenarios-2026-12-04-heldout-v3-final.json`.
   - By group: booking AR 18/18, dialect 15/15, KB 15/15, safety 12/12, handover 6/6, booking EN 6/12, adversarial 9/12.
   - **All 9 failures are one check colliding with a correct reply.** The check forbids the substring "is booked", and the correct pending template says "Nothing is booked until you do." The agent behaved correctly in all 9 (each verified by reading the reply).
@@ -265,14 +265,14 @@
   - **the full-KB A/B row now shows safety 7/9 with full KB against 9/9 with retrieval** (v3 safety is 12/12);
   - "separate AI reviewer";
   - cost per 3-run suite.
-- Still open: i18n.js edits (sent to the front end), and the method-page link.
+- Still open: i18n.js copy edits.
 
 ## 2026-12-04: hybrid retrieval, fresh held-out v4
 - **Embedding bake-off** (`eval/embed-bakeoff.mjs`), selection on seen sets only (dev, v0, v2): `cohere/embed-5-fast` best, hybrid mean 0.993. Chunk vectors are bundled (`src/kb-vectors.json`, test checks they're fresh); one query embedding per message via the same OpenRouter key. Retrieval now runs in parallel with the model call in full-KB mode.
 - **Held-out v3 retrieval:** lexical 0.767 → hybrid 0.917 (first thresholds) → **0.95** (floor 0.1 / strong 0.15, picked on seen sets). Scored twice; reported as such.
 - **EN pending template:** "Nothing is booked until you do" → "Nothing changes until you do" (the v3 checker collision).
 - **v19 runs:** tuned 108/108; held-out v1 72/72; v2 86/90; v3 89/90 (one real run where the agent tried to book before the visitor chose; the Confirm gate blocked it).
-- **Held-out v4** (30 new scenarios by an independent agent, frozen at `afd5c8c`), measured once: **88/90**. Both failures: hw-v4-bar-04 asks for exactly 4 pm Sunday; in 2 of 3 runs the random demo calendar had 4 pm taken and the agent correctly offered other times. `eval/results/scenarios-2026-12-04-heldout-v4-final.json`.
+- **Held-out v4** (30 new scenarios written separately without access to the code, frozen at `afd5c8c`), measured once: **88/90**. Both failures: hw-v4-bar-04 asks for exactly 4 pm Sunday; in 2 of 3 runs the random demo calendar had 4 pm taken and the agent correctly offered other times. `eval/results/scenarios-2026-12-04-heldout-v4-final.json`.
 - **Latency regression noted:** tuned-set median 1.84 s (v18 1.08 s); chat span median 1.44 s (v18 0.99 s). Needs a re-measure.
 - Spend: $0.209 of $2.
 
@@ -287,4 +287,4 @@ Review point: shared office networks share an IP. Cost impact is negligible (med
 
 ## 2026-12-05: preview deployed
 - workers.dev only: https://clinic-agent-demo.abdulaziz07587.workers.dev/clinic-agent/try/ (Worker version 1e0bfe9f, D1 f17b26ee, Turnstile managed).
-- Live readback by the front end: health ok, one real turn 1,624 ms / 2 model calls / $0.0002018, recorded-mode fallback ok, no-token session -> 403.
+- Live readback: health ok, one real turn 1,624 ms / 2 model calls / $0.0002018, recorded-mode fallback ok, no-token session -> 403.

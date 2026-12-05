@@ -1,4 +1,4 @@
-# Template. The owner fills in IDs after creating resources in HIS Cloudflare account.
+# Cloudflare Worker config.
 # Secrets are set with `wrangler secret put NAME` and never committed.
 name = "clinic-agent-demo"
 main = "src/worker.js"

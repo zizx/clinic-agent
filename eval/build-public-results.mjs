@@ -1,4 +1,4 @@
-// Builds eval/public-results.json for the results strip on the demo page (copied into public/ by the front end).
+// Builds eval/public-results.json for the results strip on the demo page (copied into public/clinic-agent/results.json).
 // Uses ONLY the clean held-out measurement and the all-runs aggregate, never a best single run.
 // Usage: node eval/build-public-results.mjs <heldout-final.json> <rag-heldout-v3.json>
 import { readFile, readdir, writeFile } from "node:fs/promises";

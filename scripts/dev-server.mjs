@@ -1,7 +1,7 @@
 // Local dev server: same app as the Worker, with in-memory storage.
 // Without LLM_API_KEY it uses a tiny rule-based mock model so the UI can be built offline.
 //   node scripts/dev-server.mjs            -> http://127.0.0.1:8787
-// With a key in the environment (owner only; never paste keys in chat):
+// With a key in the environment (never commit it):
 //   LLM_API_KEY=... LLM_MODEL=... LLM_BASE_URL=https://openrouter.ai/api/v1 node scripts/dev-server.mjs
 
 import http from "node:http";

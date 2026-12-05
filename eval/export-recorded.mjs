@@ -1,6 +1,6 @@
 // Export recorded runs for the "try to break it" chips from a scenario results file.
 // Usage: node eval/export-recorded.mjs eval/results/scenarios-<date>-<tag>.json
-// Writes eval/recorded/<chip>.json in the format agreed with the front end:
+// Writes eval/recorded/<chip>.json in the format the front end reads:
 //   { id, recorded_at, model, prompt_version, simulated_clock, scenario, steps: [{message, response} | {confirm:true, response}] }
 // Picks the first PASSING run of each mapped scenario. Traces keep only what the UI shows.
 

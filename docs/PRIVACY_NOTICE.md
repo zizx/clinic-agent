@@ -1,7 +1,5 @@
 # Privacy notice: clinic-agent demo
 
-Reviewed by copy review on 2026-12-04 and their edits applied. The code was changed so that the statements below are true: redaction catches spaced, dashed and Arabic-Indic numbers; IP hashes are deleted the next day; routing uses only the three named providers. Fill in the date on publish day. If the model or providers change, update this notice before deploying.
-
 ## English
 **Privacy notice: Mithal clinic demo**
 
