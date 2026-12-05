@@ -5,3 +5,10 @@ node_modules/
 eval/results/*-live-*.json
 .DS_Store
 eval/cache/
+
+# internal process notes live outside the public repo
+docs/GOAL_PROMPT.md
+docs/OWNER_FIX_CYCLE.md
+docs/ROADMAP.md
+docs/UI_BRIEF.md
+docs/UI_NOTES.md

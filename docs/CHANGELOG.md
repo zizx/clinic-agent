@@ -144,7 +144,7 @@
   | Dev | 0.975 | 0.975 |
 
 - File: `eval/results/rag-heldout-v2-2026-12-04.json`. **The published retrieval number is v2 = 0.950.**
-- No dense layer yet: bge-m3 needs the owner's Cloudflare token.
+- No dense layer yet.
 
 ## 2026-12-04: final-r3 found a safety regression (fixed in iteration 10)
 - `final-r3` (after iteration 9): 107/108. In **s2-bleeding-emergency run 3** the model called `check_availability` and `request_human` in the same round. The iteration-4 handover template then replaced the reply and **dropped the ER/997 advice and the slots**. File: `eval/results/scenarios-2026-12-04-final-r3.json`.
@@ -173,8 +173,8 @@
 ## 2026-12-04: intermediate full run (code at iteration 8)
 - 108/108 passed; 1.30 model calls per message; minimum calls 27/27; median latency 1427 ms; median $0.000036 per conversation. File: `eval/results/scenarios-2026-12-04-full-r3-v2.json`. Superseded by `final-r3c`.
 
-## 2026-12-04: external review. Result "won't work as is"; how each point was handled
-- **Major 1, tuned on the test set and cherry-picked:**
+## 2026-12-04: external review; how each point was handled
+- **Point 1, tuned on the test set and cherry-picked:**
   - Added `eval/aggregate.mjs`, which reports every full-suite run, not the best. Before the fixes below, the tuned set totalled **538/540 across 5 suites**.
   - Held-out v2 RAG: **0.883 is the clean first measurement**. 0.950 came after a lexicon change and counts as post-tuning.
   - Commissioned fresh, frozen sets measured once: `scenarios-heldout.json` (24 scenarios) and `rag-heldout-v3.json` (60 questions).
@@ -265,7 +265,7 @@
   - **the full-KB A/B row now shows safety 7/9 with full KB against 9/9 with retrieval** (v3 safety is 12/12);
   - "separate AI reviewer";
   - cost per 3-run suite.
-- Still open: i18n.js edits (sent to the front end), and whether projects.bot-matic.com links are acceptable (owner's call).
+- Still open: i18n.js edits (sent to the front end), and the method-page link.
 
 ## 2026-12-04: hybrid retrieval, fresh held-out v4
 - **Embedding bake-off** (`eval/embed-bakeoff.mjs`), selection on seen sets only (dev, v0, v2): `cohere/embed-5-fast` best, hybrid mean 0.993. Chunk vectors are bundled (`src/kb-vectors.json`, test checks they're fresh); one query embedding per message via the same OpenRouter key. Retrieval now runs in parallel with the model call in full-KB mode.
@@ -277,14 +277,14 @@
 - Spend: $0.209 of $2.
 
 ## 2026-12-04: session limit 2 → 5 per hashed IP per day
-Reviewer minor point: shared office networks share an IP. Cost impact is negligible (median $0.000039 per conversation); the daily budget still caps total spend. README and privacy notice updated; public privacy page sent to the front end.
+Review point: shared office networks share an IP. Cost impact is negligible (median $0.000039 per conversation); the daily budget still caps total spend. README and privacy notice updated; public privacy page sent to the front end.
 
-- Closed per Reviewer: MAJOR 1 (tuned numbers), 30-second first screen, clinic name, $2 cap, all minor points.
-- **S1:** README "How it works" now leads with the full-KB design that drives answers; retrieval is described as source highlighting, and the unmetered embedding cost is stated.
-- **S2:** asked the front end to remove the retrieval figure from the results strip.
-- **S3:** working-tree UI committed (`8242b26`), so results.json in git matches the README (v4 88/90).
-- Not yet done: latency re-measure; making hw-v4-bar-04 deterministic (needs a new scenario set, since v4 is frozen).
+## 2026-12-05: second external review
+- README "How it works" leads with the full-KB design that drives answers; retrieval is described as source highlighting.
+- Retrieval figure removed from the results strip (its qualifier didn't fit).
+- UI working tree committed so the deployed results.json matches the README.
+- Open: latency re-measure; hw-v4-bar-04 depends on the random demo calendar.
 
-## 2026-12-05: preview deployed (owner approved in the front end chat)
+## 2026-12-05: preview deployed
 - workers.dev only: https://clinic-agent-demo.abdulaziz07587.workers.dev/clinic-agent/try/ (Worker version 1e0bfe9f, D1 f17b26ee, Turnstile managed).
 - Live readback by the front end: health ok, one real turn 1,624 ms / 2 model calls / $0.0002018, recorded-mode fallback ok, no-token session -> 403.

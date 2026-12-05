@@ -1,5 +1,5 @@
 // Every visible UI string, in one place. Wording owner: the backend.
-// Strings marked "from brief" come from docs/UI_BRIEF.md; the rest were written by the front end for review.
+// Strings marked "from brief" come from the UI brief; the rest were written by the front end for review.
 
 export const STR = {
   en: {
