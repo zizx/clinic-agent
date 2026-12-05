@@ -284,3 +284,7 @@ Reviewer minor point: shared office networks share an IP. Cost impact is negligi
 - **S2:** asked the front end to remove the retrieval figure from the results strip.
 - **S3:** working-tree UI committed (`8242b26`), so results.json in git matches the README (v4 88/90).
 - Not yet done: latency re-measure; making hw-v4-bar-04 deterministic (needs a new scenario set, since v4 is frozen).
+
+## 2026-12-05: preview deployed (owner approved in the front end chat)
+- workers.dev only: https://clinic-agent-demo.abdulaziz07587.workers.dev/clinic-agent/try/ (Worker version 1e0bfe9f, D1 f17b26ee, Turnstile managed).
+- Live readback by the front end: health ok, one real turn 1,624 ms / 2 model calls / $0.0002018, recorded-mode fallback ok, no-token session -> 403.
