@@ -732,7 +732,7 @@ async function loadExample(box) {
 }
 
 /* ---------------- results strip + credit ---------------- */
-// Numbers come only from ../results.json (a copy of eval/public-results.json, owned by the backend).
+// Numbers come only from ../results.json (a copy of eval/public-results.json).
 // Fields read (all optional): scenario_runs {passed,total}, cost_per_conversation_usd (retrieval is deliberately not shown),
 // method_url, failure_note {en, ar}.
 const PROOF_URL = "https://projects.bot-matic.com/clinic-agent/";
@@ -750,7 +750,7 @@ function isoQuotes(text) {
 }
 function resultsStrip() {
   const res = h("p.res", h("span.res-label", T.resultsLabel), h("span.res-pending", T.resPending));
-  const credit = h("p.credit", T.credit, " · ", h("a", { href: PROOF_URL, rel: "noopener" }, T.creditLink, arrow()));
+  const credit = h("p.credit", h("a", { href: PROOF_URL, rel: "noopener" }, T.creditLink, arrow()));
   const panel = h("div.res-panel", { id: "res-panel", hidden: true });
   const strip = h("div.strip", { role: "note", "aria-label": T.resultsLabel }, res, credit, panel);
   fetch("../results.json", { headers: { accept: "application/json" } })
